@@ -20,7 +20,7 @@ const ModManager = lazy(() => import('./pages/ModManager'));
 const Mods = lazy(() => import('./pages/Mods'));
 const Tasks = lazy(() => import('./pages/Tasks'));
 const ConfigEditor = lazy(() => import('./pages/ConfigEditor'));
-const Backups = lazy(() => import('./pages/Backups'));
+const BackupsOverview = lazy(() => import('./pages/BackupsOverview'));
 const RconConsole = lazy(() => import('./pages/RconConsole'));
 const Scheduler = lazy(() => import('./pages/Scheduler'));
 const Settings = lazy(() => import('./pages/Settings'));
@@ -70,12 +70,13 @@ const router = createBrowserRouter(
             <Route path="servers/:id/console" element={<ServerDetail />} />
             <Route path="servers/:id/mods" element={<ServerDetail />} />
             <Route path="servers/:id/tasks" element={<ServerDetail />} />
+            <Route path="servers/:id/backups" element={<ServerDetail />} />
             <Route path="tasks" element={<Tasks />} />
             <Route path="mods" element={<Mods />} />
             <Route path="tools/mod-manager" element={<ModManager />} />
             <Route path="config" element={<ConfigEditor />} />
             <Route path="clusters" element={<Navigate to="/" replace />} />
-            <Route path="backups" element={<Backups />} />
+            <Route path="backups" element={<BackupsOverview />} />
             <Route path="rcon" element={<RconConsole />} />
             <Route path="scheduler" element={<Scheduler />} />
             <Route path="logs" element={<Navigate to="/" replace />} />

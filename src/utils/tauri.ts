@@ -5,6 +5,7 @@ import type {
     SystemInfo,
     ModInfo,
     Backup,
+    BackupPolicy,
     Cluster,
     ClusterStatus,
     ServerType,
@@ -709,16 +710,32 @@ export async function saveConfig(serverId: number, configType: string, content: 
 // Backup Commands
 // ============================================================================
 
-export async function createBackup(serverId: number, backupType: 'auto' | 'manual' | 'pre-update'): Promise<Backup> {
-    return await invoke('create_backup', { serverId, backupType });
+export interface BackupOptions {
+    includeConfigs: boolean;
+    includeMods: boolean;
+    includeSaves: boolean;
+    includeCluster: boolean;
+    compressionLevel: number; // 0-9
+}
+
+export async function createBackup(serverId: number, backupType: 'auto' | 'manual' | 'pre-update', options?: BackupOptions): Promise<Backup> {
+    return await invoke('create_backup', { serverId, backupType, options });
 }
 
 export async function getBackups(serverId: number): Promise<Backup[]> {
     return await invoke('get_backups', { serverId });
 }
 
-export async function restoreBackup(backupId: number): Promise<void> {
-    return await invoke('restore_backup', { backupId });
+export interface RestoreOptions {
+    restoreConfigs: boolean;
+    restoreSaves: boolean;
+    stopServerFirst: boolean;
+    restartAfter: boolean;
+}
+
+/** Refused while the server runs. The backend first saves a protected "Pre-Restore Rollback" backup. */
+export async function restoreBackup(backupId: number, options?: RestoreOptions): Promise<void> {
+    return await invoke('restore_backup', { backupId, options });
 }
 
 export async function deleteBackup(backupId: number): Promise<void> {
@@ -731,6 +748,27 @@ export async function verifyBackup(backupId: number): Promise<boolean> {
 
 export async function getBackupContents(backupId: number): Promise<string[]> {
     return await invoke('get_backup_contents', { backupId });
+}
+
+export async function getBackupPolicy(serverId: number): Promise<BackupPolicy> {
+    return await invoke('get_backup_policy', { serverId });
+}
+
+export async function saveBackupPolicy(policy: BackupPolicy): Promise<void> {
+    return await invoke('save_backup_policy', { policy });
+}
+
+/** Applies the retention limits now; returns the deleted file paths. */
+export async function cleanupOldBackups(serverId: number): Promise<string[]> {
+    return await invoke('cleanup_old_backups', { serverId });
+}
+
+export async function updateBackupLabel(backupId: number, label: string | null): Promise<void> {
+    return await invoke('update_backup_label', { backupId, label });
+}
+
+export async function toggleBackupProtection(backupId: number, isProtected: boolean): Promise<void> {
+    return await invoke('toggle_backup_protection', { backupId, isProtected });
 }
 
 // ============================================================================

@@ -98,6 +98,29 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 
   **No se ha probado dentro de Tauri.**
 
+### Fase 7 hecha (rama `ui-redesign`)
+
+- **Servidor › Backups** en `/servers/:id/backups` (`src/pages/ServerBackups.tsx`):
+  - «Hacer backup ahora», eligiendo qué entra: partidas, configuración y mods.
+  - «Backups automáticos»: cada 1, 2, 3, 6, 12 o 24 h, solo con el servidor en marcha, y también antes de actualizar o de reiniciar. Son los campos de la política que usa el backend.
+  - «Limpieza»: máximo de copias, días y GB. El backend lo aplica después de **cada** backup, aunque los automáticos estén desactivados. Los protegidos nunca se borran. «Limpiar ahora» lo aplica en el momento.
+  - «Carpeta»: dónde se guardan los backups, con botón para elegirla.
+  - Lista con fecha, tipo, contenido, tamaño y si está comprobado:
+    - restaurar, solo con el servidor parado; el backend guarda antes una copia protegida del estado actual, que aparece como «Antes de restaurar»;
+    - ver los archivos, comprobar el archivo y ponerle nombre;
+    - proteger y borrar; un backup protegido no se puede borrar.
+- **Backups** en `/backups` (`src/pages/BackupsOverview.tsx`): una fila por servidor con el último backup, cuántos hay, lo que ocupan y si los automáticos están activos. «Hacer backup de todos» los hace de uno en uno y dice cuáles fallaron.
+- Wrappers nuevos en `tauri.ts` para `get/save_backup_policy`, `cleanup_old_backups`, `update_backup_label` y `toggle_backup_protection`. `createBackup` y `restoreBackup` aceptan opciones. Los argumentos nuevos son opcionales y ningún comando cambia.
+- Borrados `pages/Backups.tsx` y `components/backups/BackupPolicies.tsx`. Los campos de la política que el backend no usa (subida a la nube, webhook de Discord, compresión) no salen en la pantalla y se guardan como estaban.
+- Verificado: `tsc`, `vite build`, 64 tests y ESLint sin avisos en los archivos nuevos y cambiados. Probado en el navegador con Tauri simulado:
+  - página global y backup de todos, con un fallo;
+  - backup con mods; guardar los automáticos y la limpieza; limpiar ahora;
+  - comprobar un archivo bueno y uno dañado; ver archivos; poner nombre; proteger;
+  - borrar, cancelando y aceptando;
+  - restaurar desactivado con el servidor en marcha, y restaurar con el servidor parado.
+
+  **No se ha probado dentro de Tauri.**
+
 **Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
 
 ## 1. Inventario
@@ -352,7 +375,7 @@ Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el n
 | 4 | Servidor › Consola | Log en vivo, RCON, jugadores | `start_log_stream`, `get_server_logs`, `rcon_send_command`, `rcon_get_players`, `rcon_kick_player`, `rcon_ban_player`, `rcon_unban_player`, `rcon_message_player`, `rcon_broadcast` | `LogsConsole` (`RconConsole` se queda, ver «Fase 4 hecha») |
 | 5 | Mods | Búsqueda en masa por nombre → IDs, pegar IDs, añadir a varios servidores, instalados y actualizaciones | `search_mods`, `validate_mod_ids`, `install_mod`, `uninstall_mod`, `toggle_mod`, `update_mod_order`, `apply_mods_to_server`, `check_server_mod_updates`, `push_mod_updates` | Nada todavía: `ModManager` pasa a «Más herramientas» y `ModMapHubModal` lo usa `ConfigEditor` (ver «Fase 5 hecha») |
 | 6 | Tareas | Rutinas como modelo único (sustituye la cuenta atrás), tareas cron existentes | `get_routines`, `save_routine`, `run_routine_now`, `cancel_routine`, `get_running_routines`, `get_scheduled_tasks` (+ crear, activar y borrar) | `timedShutdownStore`, `TimedShutdownModal` y `ServerTimedShutdownBanner`. `Scheduler` pasa a «Más herramientas» (ver «Fase 6 hecha») |
-| 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups`, `BackupPolicies` |
+| 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups` y `BackupPolicies`, borrados (ver «Fase 7 hecha») |
 | 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog` |
 | 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | `ConfigEditor` y `components/config/*` que no se reutilicen |
 | 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas antiguas que queden | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
