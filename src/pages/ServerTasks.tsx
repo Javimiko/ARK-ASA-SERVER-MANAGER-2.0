@@ -1,12 +1,11 @@
 import { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { Plus, Power, RotateCw, Sparkles, Trash2 } from 'lucide-react';
 import type { Server } from '../types';
 import { getRoutines, getRunningRoutines, runRoutineNow, saveRoutine, type Routine, type RoutineStep } from '../utils/routines';
-import { deleteScheduledTask, getScheduledTasks, getSchedulerSettings, toggleScheduledTask } from '../utils/tauri';
+import { deleteScheduledTask, getScheduledTasks, getSchedulerSettings, saveSchedulerSettings, toggleScheduledTask } from '../utils/tauri';
 import { RoutineEditor, TemplateWizard } from '../components/scheduler/RoutineDialogs';
 import { RoutineList, RunningRoutineBar } from '../components/scheduler/RoutineList';
 import { Button, IconButton } from '../ui/Button';
@@ -84,6 +83,7 @@ export default function ServerTasks({ server }: { server: Server }) {
             toast.error(String(err));
         }
         qc.invalidateQueries({ queryKey: ['scheduled-tasks', id] });
+        qc.invalidateQueries({ queryKey: ['scheduler-settings', id] });
     };
 
     return (
@@ -134,13 +134,13 @@ export default function ServerTasks({ server }: { server: Server }) {
                     <h2 id={`${uid}-legacy`} className="border-b border-line px-4 py-3 font-semibold">{t('tasksView.legacy.title', 'Old scheduler')}</h2>
                     <p className="max-w-prose px-4 pt-3 text-small text-ink-dim">
                         {t('tasksView.legacy.hint', 'These still run, but they are a separate system. Recreate them as routines and delete them here.')}
-                        {' '}<Link to="/scheduler" className="text-accent underline">{t('tasksView.legacy.open', 'Open the old scheduler')}</Link>
                     </p>
                     {legacySettings && legacySettings.mode !== 'disabled' && (
-                        <p className="px-4 pt-2 text-small">
+                        <p className="flex flex-wrap items-center gap-3 px-4 pt-2 text-small">
                             {legacySettings.mode === 'basic'
                                 ? t('tasksView.legacy.basic', { count: legacySettings.basicIntervalHours, defaultValue: 'Automatic restart every {{count}} h is on.' })
                                 : t('tasksView.legacy.advanced', { time: legacySettings.advancedTime ?? '?', defaultValue: 'Daily maintenance at {{time}} is on.' })}
+                            <Button variant="ghost" onClick={() => legacyAct(() => saveSchedulerSettings({ ...legacySettings, mode: 'disabled' }))}>{t('tasksView.legacy.turnOff', 'Turn off')}</Button>
                         </p>
                     )}
                     <ul className="mt-2">

@@ -8,6 +8,7 @@ import { useServerStore } from '../stores/serverStore';
 import { getInstalledMods, installMod, searchMods } from '../utils/tauri';
 import { bestMatch, parseModLines, type ModLine } from '../utils/mods';
 import { Button } from '../ui/Button';
+import ModBrowser from '../components/mods/ModBrowser';
 import { cn } from '../utils/helpers';
 
 interface Row {
@@ -23,7 +24,7 @@ interface Summary { added: number; skipped: number; failed: string[] }
 
 const SELECT = 'h-8 w-full rounded border border-line-strong bg-canvas px-2 text-ink';
 
-// Add many mods at once: names or IDs, one per line, to one or more servers.
+// Mods: browse CurseForge, or add many at once by name or ID, to one or more servers.
 export default function Mods() {
     const { t } = useTranslation();
     const uid = useId();
@@ -36,6 +37,7 @@ export default function Mods() {
     const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
     const [summary, setSummary] = useState<Summary | null>(null);
     const search = useRef(0);
+    const [tab, setTab] = useState<'browse' | 'bulk'>(params.get('tab') === 'bulk' ? 'bulk' : 'browse');
 
     const searching = rows.some((r) => r.status === 'searching');
     // One entry per mod (a name and an ID can point to the same one); the first line wins.
@@ -112,13 +114,18 @@ export default function Mods() {
 
     return (
         <div className="shell font-ui text-body text-ink">
-            <h1 className="text-2xl font-semibold">{t('modsView.title', 'Add mods')}</h1>
-            <p className="mt-1 max-w-prose text-ink-dim">
-                {t('modsView.intro', 'Paste mod names, CurseForge IDs or links, one per line. Names are looked up on CurseForge; check each match, pick the servers and add them all at once.')}
-            </p>
+            <h1 className="text-2xl font-semibold">{t('modsView.pageTitle', 'Mods')}</h1>
+            <div role="group" aria-label={t('modsView.mode', 'Mode')} className="mt-4 flex gap-1">
+                <Button variant={tab === 'browse' ? 'secondary' : 'ghost'} aria-pressed={tab === 'browse'} onClick={() => setTab('browse')}>{t('modsView.browse', 'Browse CurseForge')}</Button>
+                <Button variant={tab === 'bulk' ? 'secondary' : 'ghost'} aria-pressed={tab === 'bulk'} onClick={() => setTab('bulk')}>{t('modsView.bulk', 'Add a list')}</Button>
+            </div>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+                {tab === 'browse' ? <ModBrowser targets={servers.filter((s) => targets.has(s.id))} /> : (
                 <section className="rounded-lg border border-line bg-surface p-4">
+                    <p className="mb-3 max-w-prose text-ink-dim">
+                        {t('modsView.intro', 'Paste mod names, CurseForge IDs or links, one per line. Names are looked up on CurseForge; check each match, pick the servers and add them all at once.')}
+                    </p>
                     <label htmlFor={`${uid}-list`} className="font-semibold">{t('modsView.list', 'Mods')}</label>
                     <textarea id={`${uid}-list`} rows={8} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
                         placeholder={'Super Structures\n929420\nhttps://www.curseforge.com/ark-survival-ascended/mods/…'}
@@ -127,6 +134,7 @@ export default function Mods() {
                         {t('modsView.find', 'Find mods')}
                     </Button>
                 </section>
+                )}
 
                 <fieldset className="self-start rounded-lg border border-line bg-surface p-4">
                     <legend className="float-left mb-2 font-semibold">{t('modsView.targets', 'Add to')}</legend>
@@ -146,7 +154,7 @@ export default function Mods() {
                 </fieldset>
             </div>
 
-            {rows.length > 0 && (
+            {tab === 'bulk' && rows.length > 0 && (
                 <section aria-labelledby={`${uid}-found`} className="mt-4 rounded-lg border border-line bg-surface">
                     <h2 id={`${uid}-found`} className="border-b border-line px-4 py-3 font-semibold">{t('modsView.found', 'Matches')}</h2>
                     <div className="overflow-x-auto">
@@ -191,7 +199,7 @@ export default function Mods() {
                 </section>
             )}
 
-            {summary && (
+            {tab === 'bulk' && summary && (
                 <section aria-live="polite" className="mt-4 rounded-lg border border-line bg-surface p-4">
                     <p>{t('modsView.summary', { added: summary.added, skipped: summary.skipped, defaultValue: 'Added {{added}}. Already installed: {{skipped}}.' })}</p>
                     {summary.failed.length > 0 && (

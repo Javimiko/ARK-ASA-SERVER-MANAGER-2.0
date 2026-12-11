@@ -18,12 +18,12 @@ import ServerMods from './ServerMods';
 import ServerTasks from './ServerTasks';
 import ServerBackups from './ServerBackups';
 import ServerConfig from './ServerConfig';
+import { AutomationPanel, ServerMoreMenu } from '../components/server/ServerManage';
 
 const LIVE = new Set(['running', 'online', 'starting', 'restarting', 'updating']);
 const POLL = { refetchInterval: 10000 };
 
-// Section links. Summary, console, mods, backups and tasks are redesigned; the rest open the legacy screens,
-// which work on the active server (set when this page opens).
+// Section links.
 const TAB = 'inline-flex h-9 items-center border-b-2 border-transparent px-3 text-ink-dim transition-colors hover:text-ink aria-[current]:border-accent aria-[current]:text-ink';
 
 export default function ServerDetail() {
@@ -170,6 +170,7 @@ export default function ServerDetail() {
                         }, t('clusterView.saved', 'World saved'))}>
                         {t('clusterView.saveWorld', 'Save world')}
                     </Button>
+                    <ServerMoreMenu server={server} />
                 </div>
             </header>
 
@@ -231,6 +232,8 @@ export default function ServerDetail() {
                         <Button icon={<FolderOpen aria-hidden className="size-4" />} onClick={() => open(`${saved}/SavedArks`)}>{t('serverView.folder.saves', 'Saves')}</Button>
                     </div>
                 </Panel>
+
+                <AutomationPanel server={server} />
             </div>
             )}
         </div>

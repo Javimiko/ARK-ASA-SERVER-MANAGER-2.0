@@ -1,5 +1,4 @@
 import { useId, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
@@ -63,10 +62,6 @@ export default function ServerConfig({ server }: { server: Server }) {
                 ? <GameSettings key={`${gus.dataUpdatedAt}-${game.dataUpdatedAt}`} server={server} gus={gus.data} game={game.data} />
                 : <section className={PANEL}><p className="text-ink-dim">{gus.error || game.error ? errText(gus.error ?? game.error) : t('configView.loading', 'Reading the INI files…')}</p></section>}
             <IniFiles server={server} />
-            <p className="text-small text-ink-dim">
-                {t('configView.fullEditor', 'Stats per level, loot, spawns, engrams and the rest of the settings are in the')}{' '}
-                <Link to="/config" className="text-accent underline">{t('configView.fullEditorLink', 'full config editor')}</Link>.
-            </p>
         </div>
     );
 }

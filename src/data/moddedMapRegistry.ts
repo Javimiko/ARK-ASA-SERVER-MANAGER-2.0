@@ -199,7 +199,6 @@ export const MODDED_MAP_PRESETS: ModdedMapPreset[] = [
   }
 ];
 
-export const ASA_MODDED_MAP_PRESETS: ModdedMapPreset[] = MODDED_MAP_PRESETS.filter(p => p.serverType === 'ASA');
 export const ASE_MODDED_MAP_PRESETS: ModdedMapPreset[] = MODDED_MAP_PRESETS.filter(p => p.serverType === 'ASE');
 
 export function getModdedMapPreset(id: string): ModdedMapPreset | undefined {
@@ -221,49 +220,6 @@ export function getModdedMapByModId(modId: string, type: 'ASE' | 'ASA'): ModdedM
 export function getModdedMapDisplayName(mapArg: string, type: 'ASE' | 'ASA'): string {
   const preset = getModdedMapByMapArg(mapArg, type);
   return preset ? preset.name : mapArg;
-}
-
-/**
- * Detect if an installed mod is likely a map
- */
-export function isModLikelyMap(mod: { id?: string; name: string; description?: string }): boolean {
-  if (!mod.name) return false;
-  // Match known presets
-  if (mod.id && MODDED_MAP_PRESETS.some(p => p.mapModId === String(mod.id))) return true;
-  if (MODDED_MAP_PRESETS.some(p => p.name.toLowerCase() === mod.name.toLowerCase())) return true;
-
-  const text = `${mod.name} ${mod.description || ''}`.toLowerCase();
-  // Name or description explicitly mentions map, expansion, _wp, etc.
-  if (/\b(map|custom map|mod map|_wp)\b/i.test(text)) return true;
-  if (mod.name.includes('_WP') || mod.name.endsWith('_WP')) return true;
-  return false;
-}
-
-/**
- * Detect or generate the mapArgument launch parameter from an installed mod
- */
-export function detectMapArgumentFromMod(mod: { id?: string; name: string; description?: string }): string {
-  // 1. Check known presets by mod ID
-  if (mod.id) {
-    const byId = MODDED_MAP_PRESETS.find(p => p.mapModId === String(mod.id));
-    if (byId) return byId.mapArgument;
-  }
-  // 2. Check known presets by name
-  const byName = MODDED_MAP_PRESETS.find(p => p.name.toLowerCase() === mod.name.toLowerCase());
-  if (byName) return byName.mapArgument;
-
-  // 3. Look for an explicit map argument pattern in description or name (e.g. ScorchedEarthRM_WP, Amissa_WP)
-  const wpMatch = `${mod.name} ${mod.description || ''}`.match(/\b([A-Za-z0-9_]+_WP)\b/);
-  if (wpMatch) return wpMatch[1];
-
-  // 4. If mod name already has _WP, return sanitized
-  if (mod.name.includes('_WP')) {
-    return mod.name.replace(/[^A-Za-z0-9_]/g, '');
-  }
-
-  // 5. Default heuristic: sanitized name + _WP
-  const sanitized = mod.name.replace(/[^A-Za-z0-9]/g, '');
-  return `${sanitized}_WP`;
 }
 
 export function buildLaunchArgs(preset: ModdedMapPreset | { mapModId?: string }, currentArgs = ''): string {

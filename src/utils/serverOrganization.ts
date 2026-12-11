@@ -90,10 +90,6 @@ export async function restoreServer(serverId: number): Promise<void> {
   return await invoke('plugin:server-org|restore_server', { serverId });
 }
 
-export async function isServerArchived(serverId: number): Promise<boolean> {
-  return await invoke('plugin:server-org|is_server_archived', { serverId });
-}
-
 export async function getArchivedServers(): Promise<ServerArchive[]> {
   return await invoke('plugin:server-org|get_archived_servers');
 }
@@ -114,10 +110,6 @@ export async function updateServerCustomization(request: {
   notes?: string;
 }): Promise<ServerCustomization> {
   return await invoke('plugin:server-org|update_server_customization', { request });
-}
-
-export async function getServerCustomization(serverId: number): Promise<ServerCustomization | null> {
-  return await invoke('plugin:server-org|get_server_customization', { serverId });
 }
 
 // ============================================================================

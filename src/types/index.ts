@@ -4,12 +4,6 @@ export type ServerType = 'ASA' | 'ASE';
 
 export type ServerStatus = 'stopped' | 'starting' | 'running' | 'crashed' | 'updating' | 'restarting' | 'online' | 'repairing' | 'startup_timeout';
 
-export interface ServerStartupProgressEvent {
-    server_id: number;
-    elapsed_seconds: number;
-    startup_confirmed: boolean;
-}
-
 export interface Server {
     id: number;
     name: string;
@@ -155,10 +149,11 @@ export interface ModInfo {
     author?: string;
     description?: string;
     thumbnailUrl?: string;
-    downloads?: string;
+    downloads?: number;
     compatible?: boolean;
     workshopUrl?: string; // Legacy steam
     curseforge_url?: string; // New ASA
+    curseforgeUrl?: string; // what the backend actually sends (camelCase)
     serverType?: ServerType;
     enabled?: boolean;
     loadOrder?: number;
@@ -231,7 +226,6 @@ export interface BackupPolicy {
     discordWebhook?: string;
     customBackupDir?: string;
 }
-
 
 export interface Cluster {
     id: number;
@@ -311,16 +305,6 @@ export interface PluginInfo {
     statusMessage?: string;
 }
 
-export interface PluginScanResult {
-    plugins: PluginInfo[];
-    loaderInstalled: boolean;
-    pluginsDir: string;
-    launchExecutable: string;
-    activePluginCount: number;
-    apiLoaderEnabled: boolean;
-    pdbMissing: boolean;
-}
-
 export interface WorkshopSearchResult {
     workshopId: string;
     title: string;
@@ -343,38 +327,4 @@ export interface CrashIssue {
     description: string;
     fix: string;
 }
-
-export interface CrashDiagnosisReport {
-    server_id: number;
-    server_name: string;
-    map_name: string;
-    normalized_map: string;
-    server_type: string;
-    server_status: string;
-    primary_cause: string;
-    recommended_action: string;
-    active_proxy_dlls: string[];
-    quarantined_proxy_dlls: string[];
-    pdb_missing: boolean;
-    mod_cache_folder_count: number;
-    mod_cache_size_bytes: number;
-    save_file_count: number;
-    total_save_size_bytes: number;
-    primary_save_exists: boolean;
-    log_tail: string[];
-    fatal_error_lines: string[];
-    cf_errors: string[];
-    port_conflicts: boolean;
-    issues: CrashIssue[];
-}
-
-export interface ServerRepairOptions {
-    quarantine_proxy_dlls?: boolean;
-    clear_mod_cache?: boolean;
-    validate_steam_files?: boolean;
-    wipe_wild_dinos?: boolean;
-    launch_no_mods?: boolean;
-    launch_after_repair?: boolean;
-}
-
 

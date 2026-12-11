@@ -31,7 +31,7 @@ export default function AppLayout() {
     useEffect(() => {
         if (serversLoaded && !hasInstalledServers) {
             const path = location.pathname;
-            const isAllowed = path === '/servers' || path === '/servers/new' || path === '/servers/import' || path === '/settings';
+            const isAllowed = path === '/servers/new' || path === '/servers/import' || path === '/settings';
             if (!isAllowed) {
                 navigate('/servers/new', { replace: true });
             }

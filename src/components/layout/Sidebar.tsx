@@ -41,20 +41,13 @@ export default function Sidebar() {
         toast.success(t('shell.ipCopied', 'Public IP copied'));
     };
 
-    // Legacy screens that have no place in the new navigation yet.
+    // Extra tools that have no place in the main navigation.
     const tools: { to: string; label: string }[] = [
-        { to: '/servers', label: t('sidebar.serverManager', 'Server Manager') },
-        { to: '/config', label: t('sidebar.configEditor', 'Config Editor') },
-        { to: '/rcon', label: t('sidebar.rconConsole', 'RCON Console') },
-        { to: '/tools/mod-manager', label: t('shell.legacyModManager', 'Mod manager (old)') },
-        { to: '/scheduler', label: t('shell.legacyScheduler', 'Scheduler (old)') },
         { to: '/tools/advanced', label: t('sidebar.advanced', 'Boot Launch Parameter') },
         { to: '/hardware', label: t('sidebar.hardware', 'Hardware Allocation') },
-        { to: '/tools/plugins', label: t('sidebar.plugins', 'Plugins') },
         { to: '/tools/files', label: t('sidebar.fileManager', 'File Manager') },
         { to: '/tools/tribe-logs', label: t('sidebar.tribeLogs', 'Tribe Logs') },
         { to: '/tools/organization', label: t('sidebar.serverOrganization', 'Server Organization') },
-        { to: '/tools/chat-translator', label: t('sidebar.chatTranslator', 'Chat Translator') },
         { to: '/tools/upnp', label: t('sidebar.upnp', 'UPnP Ports') },
     ];
 

@@ -6,7 +6,8 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 
 - **Estilo visual:** A, Ámbar (sección 3.2).
 - **Se elimina la UI de:** ASE, Discord, IA (asistente, copiloto y diagnóstico de crash con IA) y Wiki. Se hace antes de la fase 1, como fase de limpieza, para no rediseñar código que va a desaparecer. Los comandos del backend se mantienen.
-- **Se mantienen por ahora** (pendiente de decidir): plugins de AsaApi, traductor de chat, organización de servidores, tribe logs, UPnP, afinidad de CPU, anticheat, chat entre servidores, temas y banners.
+- **Fase 10:** se eliminan además los plugins de AsaApi, el traductor de chat, el anticheat, los 10 temas y el aviso de donación. Se mantienen la organización de servidores, tribe logs, UPnP, afinidad de CPU (`Hardware`) y el chat entre servidores (`CrossChatConfigDialog`).
+- **Fase 10, pantallas antiguas:** se borran `ServerManager`, `ModManager`, `RconConsole`, `Scheduler` y `ConfigEditor`. Antes, la página de Mods recibe el explorador de CurseForge y la página del servidor, el menú «Más» (copiar, mover, borrar) y la automatización. Exportar perfil, Crash Doctor y convertir una partida de un jugador desaparecen de la UI.
 - **Prioridad de pantallas:** la propuesta en 3.4.
 - **Gestión de clústeres sencilla (prioridad alta):** la fase 2 incluye crear un clúster, asignarle servidores, fijar la carpeta y el ID del clúster, y arrancar, parar o reiniciar el clúster entero con arranque escalonado, todo en una sola pantalla. Sustituye a `ClusterManager`, `EditClusterDialog`, `VisualClusterBuilder` y `CrossChatConfigDialog`, que hoy reparten esto en varios diálogos.
 
@@ -164,6 +165,36 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
   **No se ha probado dentro de Tauri.**
 
 **Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
+
+### Fase 10 hecha (rama `ui-redesign`)
+
+- **Página del servidor** (`src/components/server/ServerManage.tsx`):
+  - Menú «Más» en la cabecera (popover nativo): «Hacer una copia» (`clone_server`), «Mover carpeta…» (`move_server` a la carpeta elegida, con el mismo nombre de carpeta) y «Borrar servidor…» (`delete_server` con archivos, y después `clear_mod_cache`). La confirmación de borrar dice cuántos jugadores y tribus tiene el mundo y que el backend lo copia antes a `C:\ASA_Backups\safety_net`. Mover y borrar solo se permiten con el servidor parado.
+  - Panel «Automatización» en el resumen: arrancar al abrir el gestor (`toggle_automation` con `auto_start`), actualizar cuando ARK saque versión (`set_auto_update`) y actualizar antes de cada arranque (`set_update_on_start`). `auto_stop` e `intelligent_mode` se quedan fuera de la UI.
+- **Mods › Explorar CurseForge** (`src/components/mods/ModBrowser.tsx`), nueva pestaña por defecto de `/mods` junto a «Añadir una lista»:
+  - búsqueda por nombre o ID, categoría (`get_mod_categories`), orden (populares, descargas, actualizados, destacados, nombre) y páginas de 20;
+  - cada tarjeta dice en qué servidores elegidos está ya el mod y lo añade a los que faltan (`install_mod`);
+  - el detalle (`<dialog>` modal) muestra autor, descargas, fecha, capturas (`get_mod_screenshots`) y la descripción (`get_mod_description`).
+  - La descripción de CurseForge se limpia con el Sanitizer nativo (`setHTML` con lista de etiquetas permitida: texto, listas, tablas, enlaces e imágenes; sin estilos, scripts ni iframes). Sin Sanitizer se muestra solo el texto. Los enlaces se abren en el navegador del sistema. El `ModManager` antiguo metía ese HTML sin limpiar.
+- **Ajustes** reconstruidos (`src/pages/Settings.tsx`), en una sola página:
+  - claves de CurseForge (con «Comprobar», `verify_curseforge_key`) y de Steam; carpeta de configuración y de SteamCMD;
+  - arranque: servidores al abrir la app y espera, abrir con Windows, minimizada, como administrador (Programador de tareas) y qué hace el botón de cerrar;
+  - reinicios tras caída (máximo y ventana en minutos);
+  - estos valores se guardan juntos con una barra «Guardar / Descartar» que aparece al cambiar algo, y avisa antes de salir con cambios. Al guardar se sincronizan `set_startup_shortcut` y `set_startup_task_scheduler` como antes;
+  - idioma, actualizaciones de la app (buscar ahora, automático, canal), cortafuegos por servidor (`get_all_servers_firewall_status`, abrir o quitar reglas) y solución de problemas (`run_diagnostics`, instalar SteamCMD, abrir la carpeta de registros). Esto se aplica al momento.
+  - Fuera: historial de versiones y vuelta atrás, desinstalar, reglas manuales de cortafuegos y `startup_timeout` (no tenía campo).
+- **Tareas:** el bloque del planificador antiguo ya no enlaza a `/scheduler`; tiene un botón «Desactivar» para el reinicio automático o el mantenimiento diario antiguo (`save_scheduler_settings` con `mode: disabled`).
+- **Borrado:**
+  - páginas `ServerManager`, `ModManager`, `ConfigEditor`, `RconConsole`, `Scheduler`, `PluginManager` y `ChatTranslator`, con sus rutas y entradas de «Más herramientas». `/servers` redirige a `/`;
+  - todo lo que solo usaban ellas: `components/config/*`, `ModMapHubModal`, `AdvancedConfigDashboard`, `AntiCheatDashboard`, `ImportNonDedicatedDialog`, `CrashDoctorModal`, `ExportProfileModal`, `ServerPresetModal`, `presetService`, `rconStore`, `chatTranslatorStore`, `modOrganizationStore`, `serverOrganizationStore` y otros, más tres componentes que ya estaban huérfanos y dependían de ese store. En total se borran 74 archivos, 4 de ellos tests del código borrado;
+  - los componentes de los Ajustes antiguos, `AppearanceSettings`, `themeStore`, el script de tema de `index.html` (la app queda fija en el tema oscuro base) y las reglas CSS de los otros 9 temas; `DonationAlert`;
+  - wrappers de `tauri.ts`, tipos y utilidades que ya no usa nadie (los comandos Rust siguen igual);
+  - 41 bloques de traducción que solo usaban las pantallas borradas, en los 15 idiomas (≈ 33 000 líneas).
+- `ServerConfig` ya no enlaza al editor completo; `configMappings` se queda porque `parseIniContent` lo usa la pestaña Config.
+- Traducciones nuevas: `serverManage.*`, `modBrowser.*`, `settingsView.*` y algunas de `modsView` y `tasksView`.
+- Verificado: `tsc`, `vite build`, 48 tests (los 20 que faltan eran de código borrado; la suite del MCP falla como antes porque falta `@modelcontextprotocol/sdk` en el worktree) y ESLint sin errores nuevos. Probado en el navegador con Tauri simulado: menú «Más» (copiar, mover y borrar con sus confirmaciones, desactivado con el servidor encendido), automatización, explorador (búsqueda, categoría, páginas, añadir, ya instalado, detalle y limpieza del HTML), Ajustes (guardar, descartar, aviso al salir, comprobar clave, cortafuegos, diagnóstico) y «Desactivar» del planificador antiguo.
+
+  **No se ha probado dentro de Tauri.**
 
 ## 1. Inventario
 
@@ -420,7 +451,7 @@ Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el n
 | 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups` y `BackupPolicies`, borrados (ver «Fase 7 hecha») |
 | 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog`, borrados (ver «Fase 8 hecha») |
 | 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | Nada todavía: `ConfigEditor` sigue como editor completo (ver «Fase 9 hecha») |
-| 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas antiguas que queden | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
+| 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas antiguas que queden | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado y las pantallas antiguas (ver «Fase 10 hecha») |
 
 El orden es una propuesta: **tú decides la prioridad**. La 1 tiene que ir primero; el resto es independiente entre sí.
 
