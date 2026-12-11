@@ -1,4 +1,46 @@
 {
+  "serverView": {
+    "notFound": "Servidor no encontrado",
+    "backToCluster": "Volver al clúster",
+    "sections": "Secciones del servidor",
+    "tabs": {
+      "summary": "Resumen",
+      "console": "Consola",
+      "mods": "Mods",
+      "config": "Config",
+      "backups": "Backups",
+      "tasks": "Tareas"
+    },
+    "state": "Estado",
+    "reachability": "Visibilidad",
+    "uninstalled": "No instalado",
+    "reach": {
+      "global": "Visible en internet",
+      "lan": "Solo en la red local",
+      "unavailable": "No visible"
+    },
+    "publicAddress": "Dirección pública",
+    "localAddress": "Dirección local",
+    "copyAddress": "Copiar {{label}}",
+    "copied": "Copiado {{text}}",
+    "crashes": "Caídas",
+    "ports": "Puertos",
+    "gamePort": "Juego",
+    "queryPort": "Consulta",
+    "portUsedBy": "también lo usa {{name}}",
+    "noConflicts": "Ningún otro servidor usa estos puertos.",
+    "portConflict": "Un servidor en marcha ya usa estos puertos:\n{{list}}\n\n¿Arrancar de todos modos?",
+    "game": "Partida",
+    "sessionName": "Nombre de la sesión",
+    "maxPlayers": "Jugadores máx.",
+    "folders": "Carpetas",
+    "folder": {
+      "install": "Instalación",
+      "config": "Configuración",
+      "logs": "Logs",
+      "saves": "Partidas"
+    }
+  },
   "clusterView": {
     "title": "Clúster",
     "disk": "Disco",

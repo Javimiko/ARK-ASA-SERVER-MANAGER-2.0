@@ -14,6 +14,7 @@ import { useThemeStore } from './stores/themeStore';
 
 // Lazy load pages for performance optimization
 const Cluster = lazy(() => import('./pages/Cluster'));
+const ServerDetail = lazy(() => import('./pages/ServerDetail'));
 const ServerManager = lazy(() => import('./pages/ServerManager'));
 const ModManager = lazy(() => import('./pages/ModManager'));
 const ConfigEditor = lazy(() => import('./pages/ConfigEditor'));
@@ -64,6 +65,7 @@ const router = createBrowserRouter(
             <Route index element={<Cluster />} />
             <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="servers" element={<ServerManager />} />
+            <Route path="servers/:id" element={<ServerDetail />} />
             <Route path="mods" element={<ModManager />} />
             <Route path="config" element={<ConfigEditor />} />
             <Route path="clusters" element={<Navigate to="/" replace />} />

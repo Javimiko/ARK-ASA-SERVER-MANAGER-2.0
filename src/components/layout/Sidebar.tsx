@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import {
@@ -11,7 +11,6 @@ import { usePublicIP } from '../../hooks/usePublicIP';
 import { StatusDot } from '../../ui/StatusDot';
 import { IconButton } from '../../ui/Button';
 import { cn } from '../../utils/helpers';
-import type { Server } from '../../types';
 
 type Icon = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
 
@@ -32,20 +31,10 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon?: Icon; label: st
 
 export default function Sidebar() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const servers = useServerStore((s) => s.servers);
-    const activeServer = useServerStore((s) => s.activeServer);
-    const setActiveServer = useServerStore((s) => s.setActiveServer);
     const setDraftOpen = useInstallStore((s) => s.setDraftOpen);
     const { data: publicIp } = usePublicIP();
     const [toolsOpen, setToolsOpen] = useState(false);
-
-    // ponytail: until the per-server page exists (phase 3), picking a server makes it the
-    // active one for the legacy pages and opens the server list.
-    const openServer = (server: Server) => {
-        setActiveServer(server);
-        navigate('/servers');
-    };
 
     const copyIp = () => {
         if (!publicIp) return;
@@ -91,15 +80,10 @@ export default function Sidebar() {
                     <ul className="space-y-0.5">
                         {servers.map((server) => (
                             <li key={server.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => openServer(server)}
-                                    aria-current={activeServer?.id === server.id ? 'true' : undefined}
-                                    className={cn(ROW, ROW_ACTIVE)}
-                                >
+                                <NavLink to={`/servers/${server.id}`} className={cn(ROW, ROW_ACTIVE)}>
                                     <StatusDot status={server.status} />
                                     <span className="truncate">{server.name}</span>
-                                </button>
+                                </NavLink>
                             </li>
                         ))}
                     </ul>

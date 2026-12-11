@@ -1383,3 +1383,20 @@ export async function getPlayerCounts(): Promise<Record<string, number>> {
 export async function rconSaveWorld(serverId: number): Promise<{ success: boolean; message: string }> {
     return await invoke('rcon_save_world', { serverId });
 }
+export async function getServerHealth(serverId: number): Promise<ServerHealth | null> {
+    return await invoke('get_server_health', { serverId });
+}
+
+export interface ServerVisibility {
+    /** uninstalled | stopped | starting | online */
+    status: string;
+    /** unavailable | lan | global */
+    availability: string;
+    localIp: string;
+    publicIp: string | null;
+    queryPort: number;
+}
+
+export async function getServerVisibility(serverId: number): Promise<ServerVisibility> {
+    return await invoke('get_server_visibility_status', { serverId, serverType: 'ASA' });
+}

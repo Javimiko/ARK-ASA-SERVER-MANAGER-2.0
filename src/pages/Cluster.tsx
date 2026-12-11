@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
@@ -7,8 +7,9 @@ import { MessagesSquare, Pencil, Play, Plus, RotateCw, Save, Square, Download } 
 import { useServerStore } from '../stores/serverStore';
 import {
     getAllServerHealth, getClusters, getPlayerCounts, getSystemInfo, rconSaveWorld, restartCluster,
-    restartServer, startCluster, startServer, startServersStaggered, stopCluster, stopServer, updateServer,
+    restartServer, startCluster, startServersStaggered, stopCluster, stopServer, updateServer,
 } from '../utils/tauri';
+import { startServerChecked } from '../utils/serverActions';
 import { Button, IconButton } from '../ui/Button';
 import { Meter } from '../ui/Meter';
 import { StatusDot } from '../ui/StatusDot';
@@ -21,12 +22,11 @@ const POLL = { refetchInterval: 10000 };
 
 export default function Cluster() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const queryClient = useQueryClient();
     const servers = useServerStore((s) => s.servers);
     const serverVersions = useServerStore((s) => s.serverVersions);
     useServerStore((s) => s.latestPublicVersion); // re-render when the outdated check changes
-    const { isServerOutdated, setActiveServer, refreshServers } = useServerStore.getState();
+    const { isServerOutdated, refreshServers } = useServerStore.getState();
 
     const { data: clusters = [] } = useQuery({ queryKey: ['clusters'], queryFn: getClusters });
     const { data: system } = useQuery({ queryKey: ['system-info'], queryFn: getSystemInfo, ...POLL });
@@ -89,9 +89,15 @@ export default function Cluster() {
             return next;
         });
 
-    const openServer = (server: Server) => {
-        setActiveServer(server);
-        navigate('/servers');
+    const startOne = async (id: number) => {
+        setBusy(true);
+        try {
+            if (await startServerChecked(id, t)) toast.success(t('clusterView.started', 'Starting'));
+        } catch (err) {
+            toast.error(String(err));
+        }
+        setBusy(false);
+        refreshServers();
     };
 
     const selectedNames = ids.map(nameOf).join(', ');
@@ -247,10 +253,10 @@ export default function Cluster() {
                                         onChange={(e) => toggle(server.id, e.target.checked)} />
                                 </td>
                                 <td className="py-1.5">
-                                    <button type="button" onClick={() => openServer(server)} className="flex items-center gap-2.5 rounded hover:underline">
+                                    <Link to={`/servers/${server.id}`} className="flex items-center gap-2.5 rounded hover:underline">
                                         <StatusDot status={server.status} />
                                         {server.name}
-                                    </button>
+                                    </Link>
                                 </td>
                                 <td className="truncate py-1.5 text-ink-dim">{server.config.mapName}</td>
                                 <td className="py-1.5 text-right tabular-nums">
@@ -270,7 +276,7 @@ export default function Cluster() {
                                         </IconButton>
                                     ) : (
                                         <IconButton label={t('clusterView.startOne', { name: server.name, defaultValue: 'Start {{name}}' })} disabled={busy}
-                                            onClick={() => run([server.id], (id) => startServer(id), t('clusterView.started', 'Starting'))}>
+                                            onClick={() => startOne(server.id)}>
                                             <Play aria-hidden className="size-4" />
                                         </IconButton>
                                     )}

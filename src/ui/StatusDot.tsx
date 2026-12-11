@@ -38,15 +38,15 @@ const TONE_LABEL: Record<ServerTone, [string, string]> = {
     err: ['shell.status.error', 'Error'],
 };
 
-/** Server state dot. The state is also exposed as text for screen readers and as a tooltip. */
-export function StatusDot({ status, className }: { status: ServerStatus; className?: string }) {
+/** Server state dot. The state is also exposed as text: visible with showLabel, otherwise for screen readers. */
+export function StatusDot({ status, showLabel = false, className }: { status: ServerStatus; showLabel?: boolean; className?: string }) {
     const { t } = useTranslation();
     const tone = serverTone(status);
     const label = t(...TONE_LABEL[tone]);
     return (
-        <span className={cn('inline-flex shrink-0', className)} title={label}>
+        <span className={cn('inline-flex shrink-0 items-center gap-2', className)} title={showLabel ? undefined : label}>
             <span aria-hidden="true" className={cn('size-2.5 rounded-full', TONE_CLASS[tone])} />
-            <span className="sr-only">{label}</span>
+            <span className={showLabel ? undefined : 'sr-only'}>{label}</span>
         </span>
     );
 }

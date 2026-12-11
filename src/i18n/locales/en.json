@@ -1,4 +1,46 @@
 {
+  "serverView": {
+    "notFound": "Server not found",
+    "backToCluster": "Back to the cluster",
+    "sections": "Server sections",
+    "tabs": {
+      "summary": "Summary",
+      "console": "Console",
+      "mods": "Mods",
+      "config": "Config",
+      "backups": "Backups",
+      "tasks": "Tasks"
+    },
+    "state": "State",
+    "reachability": "Visibility",
+    "uninstalled": "Not installed",
+    "reach": {
+      "global": "Visible on the internet",
+      "lan": "Local network only",
+      "unavailable": "Not visible"
+    },
+    "publicAddress": "Public address",
+    "localAddress": "Local address",
+    "copyAddress": "Copy {{label}}",
+    "copied": "Copied {{text}}",
+    "crashes": "Crashes",
+    "ports": "Ports",
+    "gamePort": "Game",
+    "queryPort": "Query",
+    "portUsedBy": "also used by {{name}}",
+    "noConflicts": "No other server uses these ports.",
+    "portConflict": "These ports are already used by a running server:\n{{list}}\n\nStart anyway?",
+    "game": "Game",
+    "sessionName": "Session name",
+    "maxPlayers": "Max players",
+    "folders": "Folders",
+    "folder": {
+      "install": "Install",
+      "config": "Config",
+      "logs": "Logs",
+      "saves": "Saves"
+    }
+  },
   "clusterView": {
     "title": "Cluster",
     "disk": "Disk",
