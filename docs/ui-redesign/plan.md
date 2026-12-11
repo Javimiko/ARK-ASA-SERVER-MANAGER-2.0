@@ -143,6 +143,26 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 
   **No se ha probado dentro de Tauri ni con una instalación real.**
 
+### Fase 9 hecha (rama `ui-redesign`)
+
+- **Servidor › Config** en `/servers/:id/config` (`src/pages/ServerConfig.tsx`), en tres bloques:
+  - «Servidor»: nombre en la lista, mapa, jugadores máximos, puertos, contraseñas y argumentos de arranque. Son los datos que guarda el gestor; se envían con `update_server_settings` (solo los cambiados), que también los escribe en `GameUserSettings.ini` y abre el cortafuegos si cambian los puertos. Avisa si los puertos coinciden con otro servidor.
+  - «Ajustes de juego»: 34 ajustes frecuentes en seis grupos (ritmo, cría, daño, reglas, mundo y límites, mensaje del día), leídos de `GameUserSettings.ini` y `Game.ini`. Un campo vacío muestra el valor por defecto de ARK. Al guardar se envían solo las claves cambiadas con `save_config` sin sobrescribir, y el backend las mezcla con el archivo.
+  - «Archivos INI»: `GameUserSettings.ini`, `Game.ini` y `Engine.ini` en bruto, con la lista de líneas añadidas y quitadas por sección antes de guardar (`src/utils/iniDiff.ts`, con test). Guardar y restaurar hacen antes una copia con `backup_config`. Tras guardar o restaurar `GameUserSettings.ini` se llama a `sync_server_from_ini` para que el gestor recoja nombre, mapa, contraseñas y puertos del archivo.
+  - «Copias anteriores»: las de `list_config_backups`, con fecha y botón de restaurar. Con el servidor encendido restaurar está desactivado, porque ARK reescribe sus INI al pararse; guardar sí se permite, porque el backend guarda una copia y la reaplica antes del siguiente arranque (se explica en un aviso).
+- El resto del esquema (estadísticas por nivel, botín, spawns, engramas…) sigue en el editor completo de `/config` («Más herramientas»), enlazado desde la pestaña. `ConfigEditor` y `components/config/*` se deciden en la fase 10.
+- Wrappers nuevos en `tauri.ts`: `backupConfig`, `listConfigBackups` y `restoreConfig`. Ningún comando cambia.
+- Traducciones `configView.*`.
+- Limitación conocida: si el servidor tiene activo un perfil de evento (`AdvancedConfigDashboard`), el backend vuelve a escribir sus multiplicadores de recolección y estructuras al regenerar los INI.
+- Verificado: `tsc`, `vite build`, 68 tests y ESLint sin avisos en los archivos nuevos y cambiados. Probado en el navegador con Tauri simulado:
+  - lectura de valores, booleanos con su valor por defecto y mensaje de varias líneas;
+  - guardar ajustes de juego en los dos archivos, con solo las claves cambiadas;
+  - guardar el bloque «Servidor» con solo lo cambiado y aviso de puertos compartidos;
+  - editar en bruto, ver los cambios, guardar con copia previa y sincronizar;
+  - restaurar una copia; aviso y restaurar desactivado con el servidor encendido.
+
+  **No se ha probado dentro de Tauri.**
+
 **Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
 
 ## 1. Inventario
@@ -399,7 +419,7 @@ Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el n
 | 6 | Tareas | Rutinas como modelo único (sustituye la cuenta atrás), tareas cron existentes | `get_routines`, `save_routine`, `run_routine_now`, `cancel_routine`, `get_running_routines`, `get_scheduled_tasks` (+ crear, activar y borrar) | `timedShutdownStore`, `TimedShutdownModal` y `ServerTimedShutdownBanner`. `Scheduler` pasa a «Más herramientas» (ver «Fase 6 hecha») |
 | 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups` y `BackupPolicies`, borrados (ver «Fase 7 hecha») |
 | 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog`, borrados (ver «Fase 8 hecha») |
-| 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | `ConfigEditor` y `components/config/*` que no se reutilicen |
+| 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | Nada todavía: `ConfigEditor` sigue como editor completo (ver «Fase 9 hecha») |
 | 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas antiguas que queden | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
 
 El orden es una propuesta: **tú decides la prioridad**. La 1 tiene que ir primero; el resto es independiente entre sí.

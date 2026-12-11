@@ -17,6 +17,7 @@ import ServerConsole from './ServerConsole';
 import ServerMods from './ServerMods';
 import ServerTasks from './ServerTasks';
 import ServerBackups from './ServerBackups';
+import ServerConfig from './ServerConfig';
 
 const LIVE = new Set(['running', 'online', 'starting', 'restarting', 'updating']);
 const POLL = { refetchInterval: 10000 };
@@ -176,13 +177,14 @@ export default function ServerDetail() {
                 <NavLink end to={`/servers/${server.id}`} className={TAB}>{t('serverView.tabs.summary', 'Summary')}</NavLink>
                 <NavLink to={`/servers/${server.id}/console`} className={TAB}>{t('serverView.tabs.console', 'Console')}</NavLink>
                 <NavLink to={`/servers/${server.id}/mods`} className={TAB}>{t('serverView.tabs.mods', 'Mods')}</NavLink>
-                <NavLink to="/config" className={TAB}>{t('serverView.tabs.config', 'Config')}</NavLink>
+                <NavLink to={`/servers/${server.id}/config`} className={TAB}>{t('serverView.tabs.config', 'Config')}</NavLink>
                 <NavLink to={`/servers/${server.id}/backups`} className={TAB}>{t('serverView.tabs.backups', 'Backups')}</NavLink>
                 <NavLink to={`/servers/${server.id}/tasks`} className={TAB}>{t('serverView.tabs.tasks', 'Tasks')}</NavLink>
             </nav>
 
             {section === 'console' ? <ServerConsole key={server.id} server={server} />
                 : section === 'mods' ? <ServerMods key={server.id} server={server} />
+                : section === 'config' ? <ServerConfig key={server.id} server={server} />
                 : section === 'backups' ? <ServerBackups key={server.id} server={server} />
                 : section === 'tasks' ? <ServerTasks key={server.id} server={server} /> : (
             <div className="mt-6 grid gap-4 lg:grid-cols-2">

@@ -75,6 +75,7 @@ const router = createBrowserRouter(
             <Route path="servers/:id/mods" element={<ServerDetail />} />
             <Route path="servers/:id/tasks" element={<ServerDetail />} />
             <Route path="servers/:id/backups" element={<ServerDetail />} />
+            <Route path="servers/:id/config" element={<ServerDetail />} />
             <Route path="tasks" element={<Tasks />} />
             <Route path="mods" element={<Mods />} />
             <Route path="tools/mod-manager" element={<ModManager />} />

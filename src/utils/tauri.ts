@@ -1479,3 +1479,17 @@ export interface ServerVisibility {
 export async function getServerVisibility(serverId: number): Promise<ServerVisibility> {
     return await invoke('get_server_visibility_status', { serverId, serverType: 'ASA' });
 }
+
+/** Copies an INI to the server's config backup folder and returns the copy's file name. */
+export async function backupConfig(serverId: number, configType: string): Promise<string> {
+    return await invoke('backup_config', { serverId, configType });
+}
+
+/** Config backup file names, newest first. */
+export async function listConfigBackups(serverId: number, configType: string): Promise<string[]> {
+    return await invoke('list_config_backups', { serverId, configType });
+}
+
+export async function restoreConfig(serverId: number, configType: string, backupFilename: string): Promise<void> {
+    return await invoke('restore_config', { serverId, configType, backupFilename });
+}
