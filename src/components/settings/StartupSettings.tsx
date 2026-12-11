@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ShieldAlert, Play, Clock, LogIn, Monitor, AlertTriangle, Cpu, Minimize2, LogOut, HelpCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useGameStore } from '../../stores/gameStore';
 import { NumberInput } from '../ui/NumberInput';
 
 interface StartupSettingsProps {
@@ -38,7 +37,6 @@ export default function StartupSettings({
     setSilentHeadlessStartup,
 }: StartupSettingsProps) {
     const { t } = useTranslation();
-    const { activeGame, rememberGame, setRememberGame } = useGameStore();
 
     const [closeActionPref, setCloseActionPref] = useState<'ask' | 'tray' | 'exit'>(() => {
         const remember = localStorage.getItem('rememberCloseAction') === 'true';
@@ -90,28 +88,6 @@ export default function StartupSettings({
                                 type="checkbox"
                                 checked={globalAutoStartEnabled}
                                 onChange={(e) => setGlobalAutoStartEnabled(e.target.checked)}
-                                className="sr-only peer"
-                            />
-                            <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
-                        </label>
-                    </div>
-
-                    {/* Game Picker on Launch (applied immediately, stored locally) */}
-                    <div className="flex items-center justify-between p-4 bg-slate-800/30 rounded-xl border border-slate-700/50 hover:bg-slate-800/50 transition-colors">
-                        <div>
-                            <h3 className="font-semibold text-white">{t('settings.startup.showGamePicker', 'Show ASA/ASE picker on launch')}</h3>
-                            <p className="text-sm text-slate-400">
-                                {t('settings.startup.showGamePickerDesc', {
-                                    defaultValue: 'When disabled, the app opens directly in the last used game ({{game}}).',
-                                    game: activeGame
-                                })}
-                            </p>
-                        </div>
-                        <label className="relative inline-flex items-center cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={!rememberGame}
-                                onChange={(e) => setRememberGame(!e.target.checked)}
                                 className="sr-only peer"
                             />
                             <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>

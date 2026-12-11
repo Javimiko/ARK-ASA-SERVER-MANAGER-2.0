@@ -1,5 +1,5 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -20,24 +20,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Folder,
-  Bot,
-  Wifi,
-  FileText,
-  RefreshCw,
   Search,
-  Languages,
-  Users,
   X
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils/helpers';
 import { useServerStore } from '../../stores/serverStore';
-import { useAseServerStore } from '../../ase/stores/aseServerStore';
-import { useGameStore } from '../../stores/gameStore';
 import asaLogo from '../../assets/ASA.png';
-import aseLogo from '../../assets/ASE.png';
-
-import DiscordIcon from '../ui/DiscordIcon';
 
 interface NavigationItem {
   name: string;
@@ -53,14 +42,16 @@ interface NavigationItem {
 
 export default function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate();
   const [appVersion, setAppVersion] = useState<string>('');
   const [openSections, setOpenSections] = useState<string[]>(['Tools']);
   const [searchQuery, setSearchQuery] = useState('');
   const { t } = useTranslation();
 
-  const { activeGame, setActiveGame, isSidebarCollapsed, setSidebarCollapsed, showAseMode, setShowAseMode } = useGameStore();
-  const isASE = activeGame === 'ASE';
+  const [isSidebarCollapsed, setCollapsed] = useState(() => localStorage.getItem('ark-sidebar-collapsed') === 'true');
+  const setSidebarCollapsed = useCallback((collapsed: boolean) => {
+    localStorage.setItem('ark-sidebar-collapsed', collapsed ? 'true' : 'false');
+    setCollapsed(collapsed);
+  }, []);
 
   // Auto-collapse sidebar on narrow screens (e.g. vertical displays)
   useEffect(() => {
@@ -74,7 +65,7 @@ export default function Sidebar() {
     return () => window.removeEventListener('resize', handleResize);
   }, [setSidebarCollapsed]);
 
-  const asaNavigation = [
+  const rawNavigation = [
     { name: t('sidebar.dashboard', 'Dashboard'), path: '/dashboard', icon: LayoutDashboard },
     { name: t('sidebar.serverManager', 'Server Manager'), path: '/servers', icon: Server },
     { name: t('sidebar.rconConsole', 'RCON Console'), path: '/rcon', icon: Terminal },
@@ -88,90 +79,43 @@ export default function Sidebar() {
       name: t('sidebar.tools', 'Tools'),
       icon: Wrench,
       children: [
-        { name: t('sidebar.aiAssistant', 'AI Assistant'), path: '/tools/ai', icon: Bot },
         { name: t('sidebar.advanced', 'Boot Launch Parameter'), path: '/tools/advanced', icon: Cpu },
         { name: t('sidebar.hardware', 'Hardware Allocation'), path: '/hardware', icon: Cpu },
-        { name: t('sidebar.discordBot', 'Discord Bot'), path: '/tools/discord', icon: DiscordIcon },
         { name: t('sidebar.plugins', 'Plugins'), path: '/tools/plugins', icon: Plug },
         { name: t('sidebar.fileManager', 'File Manager'), path: '/tools/files', icon: Folder },
         { name: t('sidebar.tribeLogs', 'Tribe Logs'), path: '/tools/tribe-logs', icon: ScrollText },
         { name: t('sidebar.serverOrganization', 'Server Organization'), path: '/tools/organization', icon: Folder },
       ]
     },
-    { name: t('sidebar.wiki', 'Knowledge Base'), path: '/wiki', icon: FileText },
     { name: t('sidebar.settings', 'Settings'), path: '/settings', icon: SettingsIcon },
   ];
 
-  const aseNavigation = [
-    { name: t('sidebar.dashboard', 'Dashboard'), path: '/ase/dashboard', icon: LayoutDashboard },
-    { name: t('sidebar.serverManager', 'Server Manager'), path: '/ase/servers', icon: Server },
-    { name: t('sidebar.rconConsole', 'RCON Console'), path: '/ase/rcon', icon: Terminal },
-    { name: t('sidebar.scheduler', 'Scheduler'), path: '/ase/scheduler', icon: Clock },
-    { name: t('sidebar.modManager', 'Mod Management'), path: '/ase/mods', icon: Puzzle },
-    { name: t('sidebar.playerManager', 'Player Management'), path: '/ase/players', icon: Users },
-    { name: t('sidebar.configEditor', 'Server Configuration'), path: '/ase/config', icon: FileEdit },
-    { name: t('sidebar.clusterManager', 'Cluster Manager'), path: '/ase/clusters', icon: Network },
-    { name: t('sidebar.backups', 'Backups'), path: '/ase/backups', icon: Database },
-    { name: t('sidebar.logsConsole', 'Diagnostics & Logs'), path: '/ase/logs', icon: ScrollText },
-    {
-      name: t('sidebar.tools', 'Server Utilities'),
-      icon: Wrench,
-      children: [
-        { name: t('sidebar.aiAssistant', 'AI Assistant'), path: '/ase/tools/ai', icon: Bot },
-        { name: t('sidebar.advanced', 'Boot Launch Parameter'), path: '/ase/tools/advanced', icon: Cpu },
-        { name: t('sidebar.hardware', 'Hardware Allocation'), path: '/ase/hardware', icon: Cpu },
-        { name: t('sidebar.fileManager', 'File Manager'), path: '/ase/files', icon: Folder },
-        { name: t('sidebar.discordBot', 'Discord Bot'), path: '/ase/discord', icon: DiscordIcon },
-        { name: t('sidebar.profileSync', 'Profile Sync'), path: '/ase/profile-sync', icon: RefreshCw },
-        { name: t('sidebar.plugins', 'Plugins Manager'), path: '/ase/tools/plugins', icon: Plug },
-        { name: t('sidebar.chatTranslator', 'Chat Translator'), path: '/ase/tools/chat-translator', icon: Languages },
-        { name: t('sidebar.tribeLogs', 'Tribe Logs'), path: '/ase/tools/tribe-logs', icon: ScrollText },
-        { name: t('sidebar.upnp', 'UPnP Ports'), path: '/ase/tools/upnp', icon: Wifi },
-        { name: t('sidebar.serverOrganization', 'Server Organization'), path: '/ase/tools/organization', icon: Folder },
-      ]
-    },
-    { name: t('sidebar.wiki', 'Knowledge Base'), path: '/wiki', icon: FileText },
-    { name: t('sidebar.settings', 'ASE Settings'), path: '/ase/settings', icon: SettingsIcon },
-  ];
 
-  const asaServers = useServerStore((state) => state.servers);
-  const aseServers = useAseServerStore((state) => state.servers);
-  const activeModeServers = isASE ? aseServers : asaServers;
-  const hasInstalledServers = activeModeServers.length > 0;
+  const servers = useServerStore((state) => state.servers);
+  const hasInstalledServers = servers.length > 0;
 
-  const rawNavigation = isASE ? aseNavigation : asaNavigation;
   const navigation = hasInstalledServers
     ? rawNavigation
     : rawNavigation.filter(item => {
         const p = item.path || '';
-        return p === '/servers' || p === '/ase/servers' || p === '/wiki' || p === '/settings' || p === '/ase/settings';
+        return p === '/servers' || p === '/settings';
       });
 
-  const accentText = isASE ? 'text-amber-400' : 'text-sky-400';
-  const accentBg = isASE ? 'bg-amber-500/15' : 'bg-sky-500/15';
-  const accentBorder = isASE ? 'border-amber-500/40' : 'border-sky-500/40';
-  const accentGlow = isASE ? 'shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'shadow-[0_0_20px_rgba(14,165,233,0.2)]';
-  const accentGradient = isASE ? 'from-amber-500/20 via-amber-500/10 to-transparent' : 'from-sky-500/20 via-sky-500/10 to-transparent';
-  const accentBar = isASE ? 'bg-gradient-to-b from-amber-400 to-orange-500 shadow-[0_0_10px_rgba(251,191,36,0.8)]' : 'bg-gradient-to-b from-sky-400 to-blue-500 shadow-[0_0_10px_rgba(56,189,248,0.8)]';
-  const accentDot = isASE ? 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]' : 'bg-sky-400 shadow-[0_0_8px_rgba(14,165,233,0.9)]';
+  const accentText = 'text-sky-400';
+  const accentBg = 'bg-sky-500/15';
+  const accentBorder = 'border-sky-500/40';
+  const accentGlow = 'shadow-[0_0_20px_rgba(14,165,233,0.2)]';
+  const accentGradient = 'from-sky-500/20 via-sky-500/10 to-transparent';
+  const accentBar = 'bg-gradient-to-b from-sky-400 to-blue-500 shadow-[0_0_10px_rgba(56,189,248,0.8)]';
+  const accentDot = 'bg-sky-400 shadow-[0_0_8px_rgba(14,165,233,0.9)]';
 
-  const handleGameSwitch = (game: 'ASA' | 'ASE') => {
-    setActiveGame(game);
-    const targetServers = game === 'ASE' ? aseServers : asaServers;
-    if (targetServers.length === 0) {
-      navigate(game === 'ASE' ? '/ase/servers' : '/servers');
-    } else {
-      navigate(game === 'ASE' ? '/ase/dashboard' : '/dashboard');
-    }
-  };
 
-  const runningServers = activeModeServers.filter((s) => 
+  const runningServers = servers.filter((s) => 
     s.status === 'running' || 
     s.status === 'online' || 
     s.status === 'starting' || 
     s.status === 'updating' || 
-    s.status === 'restarting' || 
-    s.status === 'stopping'
+    s.status === 'restarting'
   );
   const isAnyServerRunning = runningServers.length > 0;
   const systemStatus = isAnyServerRunning 
@@ -218,7 +162,7 @@ export default function Sidebar() {
       {/* Subtle Top Ambient Glow Accent */}
       <div className={cn(
         "absolute top-0 left-0 right-0 h-40 bg-gradient-to-b to-transparent pointer-events-none opacity-40 blur-2xl",
-        isASE ? "from-amber-500/20" : "from-sky-500/20"
+        "from-sky-500/20"
       )} />
 
       {/* Brand Header */}
@@ -232,10 +176,10 @@ export default function Sidebar() {
             <div className="relative group shrink-0">
               <div className={cn(
                 "absolute -inset-1 rounded-2xl blur-md opacity-40 group-hover:opacity-80 transition-opacity",
-                isASE ? "bg-amber-500/30" : "bg-sky-500/30"
+                "bg-sky-500/30"
               )} />
               <img
-                src={isASE ? aseLogo : asaLogo}
+                src={asaLogo}
                 alt="ARK Manager"
                 className={cn(
                   "relative rounded-xl object-contain transform transition-transform group-hover:scale-105 border border-white/10 bg-slate-900/60 p-1 shadow-lg",
@@ -248,13 +192,13 @@ export default function Sidebar() {
               <div className="min-w-0">
                 <h1 className={cn(
                   "text-lg font-black tracking-tight leading-tight text-transparent bg-clip-text bg-gradient-to-r truncate",
-                  isASE ? "from-amber-400 via-orange-300 to-amber-500" : "from-sky-400 via-cyan-300 to-blue-500"
+                  "from-sky-400 via-cyan-300 to-blue-500"
                 )}>
                   ARK Manager
                 </h1>
                 <p className={cn(
                   "text-[10px] font-bold tracking-[0.18em] uppercase leading-none mt-0.5",
-                  isASE ? "text-amber-400/80" : "text-sky-400/80"
+                  "text-sky-400/80"
                 )}>
                   {t('sidebar.commandCenter', 'Command Center')} <span className="text-slate-400 font-mono">2.1</span>
                 </p>
@@ -274,58 +218,6 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
-
-      {/* Game Mode Switcher (When ASE is toggled ON) */}
-      {showAseMode && (
-        <div className={cn("pt-3 pb-1 shrink-0", isSidebarCollapsed ? "px-3" : "px-4")}>
-          {isSidebarCollapsed ? (
-            <button
-              onClick={() => handleGameSwitch(activeGame === 'ASA' ? 'ASE' : 'ASA')}
-              className={cn(
-                "w-10 h-9 mx-auto rounded-xl flex items-center justify-center text-xs font-black tracking-wider transition-all duration-300 border shadow-inner cursor-pointer active:scale-95",
-                activeGame === 'ASE'
-                  ? "bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
-                  : "bg-sky-500/20 border-sky-500/40 text-sky-300 shadow-[0_0_12px_rgba(6,182,212,0.25)]"
-              )}
-              title={t('sidebar.switchGame', { defaultValue: 'Switch to {{game}}', game: activeGame === 'ASA' ? 'ASE' : 'ASA' })}
-            >
-              {activeGame}
-            </button>
-          ) : (
-            <div className="relative flex p-1 bg-black/40 border border-white/[0.08] rounded-xl shadow-inner backdrop-blur-xl">
-              {(['ASA', 'ASE'] as const).map((game) => {
-                const isActive = activeGame === game;
-                return (
-                  <button
-                    key={game}
-                    onClick={() => handleGameSwitch(game)}
-                    className={cn(
-                      "relative z-10 flex-1 py-1.5 rounded-lg text-[11px] font-black tracking-[0.2em] uppercase transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5",
-                      isActive 
-                        ? (game === 'ASE' ? "text-amber-300 font-extrabold" : "text-sky-300 font-extrabold")
-                        : "text-slate-400 hover:text-slate-200"
-                    )}
-                  >
-                    <span>{game}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeGamePill"
-                        className={cn(
-                          "absolute inset-0 rounded-lg border z-[-1]",
-                          game === 'ASE' 
-                            ? "bg-gradient-to-r from-amber-500/25 to-orange-500/25 border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.25)]" 
-                            : "bg-gradient-to-r from-sky-500/25 to-blue-500/25 border-sky-500/40 shadow-[0_0_15px_rgba(6,182,212,0.25)]"
-                        )}
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Quick Search Bar */}
       {!isSidebarCollapsed && (
@@ -512,7 +404,7 @@ export default function Sidebar() {
               className={cn(
                 "w-2.5 h-2.5 rounded-full animate-pulse",
                 isAnyServerRunning
-                  ? isASE ? "bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.6)]" : "bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.6)]"
+                  ? "bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.6)]"
                   : "bg-slate-600 shadow-sm"
               )}
               title={`${t('sidebar.systemStatus', 'System Status')}: ${systemStatus}`}
@@ -524,7 +416,7 @@ export default function Sidebar() {
         ) : (
           <div className={cn(
             "rounded-2xl p-3.5 border border-white/[0.08] backdrop-blur-xl shadow-lg bg-gradient-to-br space-y-3",
-            isASE ? "from-amber-500/[0.08] via-slate-900/60 to-slate-950/80" : "from-sky-500/[0.08] via-slate-900/60 to-slate-950/80"
+            "from-sky-500/[0.08] via-slate-900/60 to-slate-950/80"
           )}>
             {/* Header: System Status */}
             <div className="flex items-center justify-between">
@@ -550,45 +442,17 @@ export default function Sidebar() {
               <div className={cn(
                 "h-full rounded-full w-full transition-all duration-500",
                 isAnyServerRunning
-                  ? isASE ? "bg-gradient-to-r from-amber-500 to-orange-400 shadow-[0_0_8px_rgba(245,158,11,0.6)]" : "bg-gradient-to-r from-sky-500 via-cyan-400 to-blue-500 shadow-[0_0_8px_rgba(14,165,233,0.6)]"
+                  ? "bg-gradient-to-r from-sky-500 via-cyan-400 to-blue-500 shadow-[0_0_8px_rgba(14,165,233,0.6)]"
                   : "bg-slate-700"
               )} />
             </div>
             
-            {/* Evolved Mode Switch */}
-            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-300">{t('sidebar.showEvolved', 'Show Evolved (ASE)')}</span>
-              <button
-                onClick={() => {
-                  const newVal = !showAseMode;
-                  setShowAseMode(newVal);
-                  if (!newVal && activeGame === 'ASE') {
-                    handleGameSwitch('ASA');
-                  }
-                }}
-                className={cn(
-                  "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                  showAseMode ? (isASE ? "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.4)]" : "bg-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.4)]") : "bg-slate-800 border-white/[0.08]"
-                )}
-                role="switch"
-                aria-checked={showAseMode}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out",
-                    showAseMode ? "translate-x-4" : "translate-x-0"
-                  )}
-                />
-              </button>
-            </div>
-
             {/* Version & Brand Footer */}
             <div className="pt-1.5 border-t border-white/[0.04] text-[10px] text-slate-400 font-mono flex items-center justify-between">
               <span className="text-slate-400">v{appVersion.replace('-0', '-beta')}</span>
               <span className="flex items-center gap-1 text-[10px] font-sans font-semibold text-slate-300">
-                <span className={cn("w-1.5 h-1.5 rounded-full", isASE ? "bg-amber-400" : "bg-sky-400")} />
-                {isASE ? 'ASE Manager' : 'ASA Manager'}
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                ASA Manager
               </span>
             </div>
           </div>

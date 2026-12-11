@@ -5,9 +5,7 @@ import { Copy, Bell, Loader2, AlertCircle, RefreshCw, ChevronDown, Plus, Server,
 import { toast } from 'react-hot-toast';
 import { cn } from '../../utils/helpers';
 import { useServerStore } from '../../stores/serverStore';
-import { useAseServerStore } from '../../ase/stores/aseServerStore';
 import { useInstallStore } from '../../stores/installStore';
-import { useGameStore } from '../../stores/gameStore';
 import { usePublicIP } from '../../hooks/usePublicIP';
 import { UpdateInfo, manualCheckForUpdates } from '../UpdateChecker';
 import { listen, UnlistenFn } from '@tauri-apps/api/event';
@@ -19,14 +17,8 @@ import { setSetting } from '../../utils/tauri';
 import ServerOverviewModal from '../server/ServerOverviewModal';
 
 export default function TopBar() {
-    const asaServers = useServerStore((state) => state.servers);
-    const aseServers = useAseServerStore((state) => state.servers);
-    const activeAsaServer = useServerStore((state) => state.activeServer);
-    const activeAseServer = useAseServerStore((state) => state.activeServer);
-    const { activeGame } = useGameStore();
-    const isASE = activeGame === 'ASE';
-    const servers = isASE ? aseServers : asaServers;
-    const activeServer = isASE ? activeAseServer : activeAsaServer;
+    const servers = useServerStore((state) => state.servers);
+    const activeServer = useServerStore((state) => state.activeServer);
     const { t, i18n } = useTranslation();
     const [appVersion, setAppVersion] = useState<string>('?.?.?');
     const [updateAvailable, setUpdateAvailable] = useState<UpdateInfo | null>(null);
@@ -41,7 +33,7 @@ export default function TopBar() {
     const { data: publicIp, isLoading: isLoadingIp, isError: isErrorIp, refetch: refetchIp } = usePublicIP();
 
 
-    // Helper accessors supporting both ASA (Server) and ASE (AseServer) types
+    // Helper accessors for server fields that may be missing
     const getGamePort = (srv: any) => srv?.ports?.gamePort ?? srv?.port ?? 7777;
     const getMapName = (srv: any) => srv?.config?.mapName ?? srv?.mapName ?? 'TheIsland';
     const getMaxPlayers = (srv: any) => srv?.config?.maxPlayers ?? srv?.maxPlayers ?? 70;
@@ -142,13 +134,9 @@ export default function TopBar() {
                         <>
                             <Menu.Button className={cn(
                                 "flex items-center gap-3 h-10 px-3.5 rounded-xl border transition-all duration-200 outline-none shadow-sm group bg-[var(--surface-active)] text-[var(--text-primary)]",
-                                isASE
-                                    ? open
-                                        ? "border-amber-500 shadow-amber-500/10"
-                                        : "border-[var(--border)] hover:border-amber-400"
-                                    : open
-                                        ? "border-sky-500 shadow-sky-500/10"
-                                        : "border-[var(--border)] hover:border-sky-400"
+                                open
+                                    ? "border-sky-500 shadow-sky-500/10"
+                                    : "border-[var(--border)] hover:border-sky-400"
                             )}>
                                 <div className={cn(
                                     "w-2.5 h-2.5 rounded-full flex-shrink-0 transition-all",
@@ -189,7 +177,7 @@ export default function TopBar() {
                                         <div className="flex items-center gap-2.5">
                                             <div className={cn(
                                                 "p-2 rounded-xl border shadow-sm",
-                                                isASE ? "bg-amber-500/10 border-amber-500/20 text-amber-400" : "bg-sky-500/10 border-sky-500/20 text-sky-400"
+                                                "bg-sky-500/10 border-sky-500/20 text-sky-400"
                                             )}>
                                                 <Server className="w-4 h-4" />
                                             </div>
@@ -198,9 +186,9 @@ export default function TopBar() {
                                                     {t('topBar.serverSwitcher', 'Server Switcher')}
                                                     <span className={cn(
                                                         "text-[9px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider",
-                                                        isASE ? "bg-amber-500/15 border-amber-500/30 text-amber-300" : "bg-sky-500/15 border-sky-500/30 text-sky-300"
+                                                        "bg-sky-500/15 border-sky-500/30 text-sky-300"
                                                     )}>
-                                                        {isASE ? 'ASE' : 'ASA'}
+                                                        ASA
                                                     </span>
                                                 </h3>
                                                 <p className="text-[10px] text-slate-400 font-medium mt-0.5">{t('topBar.selectServerInstance', 'Select a server instance to edit settings')}</p>
@@ -215,9 +203,7 @@ export default function TopBar() {
                                     {activeServer ? (
                                         <div className={cn(
                                             "p-3.5 rounded-xl border relative overflow-hidden transition-all shadow-md",
-                                            isASE
-                                                ? "bg-slate-900/90 border-amber-500/30"
-                                                : "bg-slate-900/90 border-sky-500/30"
+                                            "bg-slate-900/90 border-sky-500/30"
                                         )}>
                                             <div className="flex items-center justify-between mb-2">
                                                 <div className="flex items-center gap-2">
@@ -303,11 +289,7 @@ export default function TopBar() {
                                                             {({ active }) => (
                                                                 <button
                                                                     onClick={() => {
-                                                                        if (isASE) {
-                                                                            useAseServerStore.getState().setActiveServer(srv);
-                                                                        } else {
-                                                                            useServerStore.getState().setActiveServer(srv);
-                                                                        }
+                                                                        useServerStore.getState().setActiveServer(srv);
                                                                         toast.success(t('topBar.activeServerToast', { defaultValue: 'Active Server: {{name}} (Port: {{port}})', name: srv.name, port: getGamePort(srv) }), {
                                                                             icon: '⚙️',
                                                                             style: { background: '#0f172a', color: '#fff', border: '1px solid #38bdf8' }
@@ -426,9 +408,7 @@ export default function TopBar() {
                     {(appVersion.includes('beta') || appVersion.includes('-0')) && (
                         <span className={cn(
                             "px-1.5 py-0.5 text-[8px] font-extrabold tracking-wider rounded border uppercase backdrop-blur-sm leading-none",
-                            isASE
-                                ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                                : "bg-cyan-500/10 border-cyan-500/30 text-cyan-400"
+                            "bg-cyan-500/10 border-cyan-500/30 text-cyan-400"
                         )}>
                             {t('topBar.beta', 'Beta')}
                         </span>
@@ -438,7 +418,7 @@ export default function TopBar() {
                         disabled={isChecking}
                         className={cn(
                             "ml-0.5 p-1 hover:bg-[var(--surface-hover)] rounded-md transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed group",
-                            isASE ? "hover:text-amber-400" : "hover:text-cyan-400"
+                            "hover:text-cyan-400"
                         )}
                         title={t('settings.updatesTab.checkForUpdates', 'Check for Updates')}
                     >

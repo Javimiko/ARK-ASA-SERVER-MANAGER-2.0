@@ -5,10 +5,8 @@ import { getVersion } from '@tauri-apps/api/app';
 import { exit } from '@tauri-apps/plugin-process';
 import { Minus, Square, Minimize2, X, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useGameStore } from '../../stores/gameStore';
 import { useServerStore } from '../../stores/serverStore';
 import asaLogo from '../../assets/ASA.png';
-import aseLogo from '../../assets/ASE.png';
 import CloseAppModal from '../modals/CloseAppModal';
 import AppUpdateModal from '../modals/AppUpdateModal';
 
@@ -57,9 +55,7 @@ function LiveClock() {
 
 export default function TitleBar() {
   const { t } = useTranslation();
-  const { activeGame } = useGameStore();
   const { servers } = useServerStore();
-  const isASE = activeGame === 'ASE';
   const [isMaximized, setIsMaximized] = useState(false);
   const [appVersion, setAppVersion] = useState('');
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -209,7 +205,7 @@ export default function TitleBar() {
         {/* Logo container */}
         <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-[var(--surface-hover)] shadow-sm border border-[var(--border)]">
           <img
-            src={isASE ? aseLogo : asaLogo}
+            src={asaLogo}
             alt="Logo"
             className="w-6 h-6 object-contain relative z-10"
           />
@@ -233,7 +229,7 @@ export default function TitleBar() {
             </button>
           )}
           <span className="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--surface-hover)] border border-[var(--border)] px-1.5 py-0.5 rounded-full shadow-sm">
-            {isASE ? 'ASE' : 'ASA'}
+            ASA
           </span>
         </div>
       </div>

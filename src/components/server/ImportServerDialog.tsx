@@ -2,36 +2,32 @@ import { useState, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, FolderOpen, Server, Loader2, CheckCircle, AlertCircle, Eye, MapPin, Users, Wifi, Shield, Package, Terminal } from 'lucide-react';
 import { useServerStore } from '../../stores/serverStore';
-import { useAseServerStore } from '../../ase/stores/aseServerStore';
-import { importServer, importAseServer, previewImportSettings, selectFolder } from '../../utils/tauri';
+import { importServer, previewImportSettings, selectFolder } from '../../utils/tauri';
 import type { ImportPreview } from '../../utils/tauri';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
     onClose: () => void;
-    initialType?: 'ASA' | 'ASE';
 }
 
-export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Props) {
+export default function ImportServerDialog({ onClose }: Props) {
     const { t } = useTranslation();
     const { addServer } = useServerStore();
-    const { addServer: addAseServer } = useAseServerStore();
     const [installPath, setInstallPath] = useState('');
     const [serverName, setServerName] = useState(t('dialogs.importServer.defaultName', 'My ARK Server'));
-    const [serverType, setServerType] = useState<'ASA' | 'ASE'>(initialType);
     const [isImporting, setIsImporting] = useState(false);
     const [isPreviewing, setIsPreviewing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [preview, setPreview] = useState<ImportPreview | null>(null);
 
-    const handlePreview = useCallback(async (targetPath: string, targetType: 'ASA' | 'ASE') => {
+    const handlePreview = useCallback(async (targetPath: string) => {
         if (!targetPath || !targetPath.trim()) return;
 
         setIsPreviewing(true);
         setError(null);
         try {
-            const result = await previewImportSettings(targetPath, targetType);
+            const result = await previewImportSettings(targetPath, 'ASA');
             setPreview(result);
             // Auto-fill session name if detected
             if (result.sessionName && result.sessionName.trim()) {
@@ -45,7 +41,7 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
         }
     }, []);
 
-    // Auto-preview settings when path or serverType changes
+    // Auto-preview settings when the path changes
     useEffect(() => {
         if (!installPath || !installPath.trim()) {
             setPreview(null);
@@ -53,11 +49,11 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
         }
 
         const timer = setTimeout(() => {
-            handlePreview(installPath, serverType);
+            handlePreview(installPath);
         }, 500); // Debounce manual typing / changes
 
         return () => clearTimeout(timer);
-    }, [installPath, serverType, handlePreview]);
+    }, [installPath, handlePreview]);
 
     const handleSelectFolder = async () => {
         try {
@@ -87,15 +83,9 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
         setError(null);
 
         try {
-            if (serverType === 'ASE') {
-                const aseServer = await importAseServer(installPath, serverName);
-                addAseServer(aseServer);
-                toast.success(t('dialogs.importServer.success', { name: aseServer.name || serverName }));
-            } else {
-                const server = await importServer(installPath, serverName);
-                addServer(server);
-                toast.success(t('dialogs.importServer.success', { name: server.name }));
-            }
+            const server = await importServer(installPath, serverName);
+            addServer(server);
+            toast.success(t('dialogs.importServer.success', { name: server.name }));
             onClose();
         } catch (err) {
             setError(String(err));
@@ -134,38 +124,6 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
 
                 {/* Content */}
                 <div className="p-6 space-y-5 overflow-y-auto flex-1">
-                    {/* Server Type Selector */}
-                    <div>
-                        <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2">
-                            <Server className="w-4 h-4" />
-                            {t('dialogs.importServer.serverType', 'Server Type')}
-                        </label>
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => { setServerType('ASA'); setPreview(null); }}
-                                disabled={isImporting}
-                                className={`flex-1 px-4 py-2.5 rounded-xl font-medium text-sm transition-all ${
-                                    serverType === 'ASA'
-                                        ? 'bg-amber-500/20 border border-amber-500/50 text-amber-300'
-                                        : 'bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:border-slate-600'
-                                }`}
-                            >
-                                ARK: Survival Ascended
-                            </button>
-                            <button
-                                onClick={() => { setServerType('ASE'); setPreview(null); }}
-                                disabled={isImporting}
-                                className={`flex-1 px-4 py-2.5 rounded-xl font-medium text-sm transition-all ${
-                                    serverType === 'ASE'
-                                        ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300'
-                                        : 'bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:border-slate-600'
-                                }`}
-                            >
-                                ARK: Survival Evolved
-                            </button>
-                        </div>
-                    </div>
-
                     {/* Folder Selection */}
                     <div>
                         <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2">

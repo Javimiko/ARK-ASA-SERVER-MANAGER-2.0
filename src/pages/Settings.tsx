@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useBlocker } from 'react-router-dom';
-import { Save, Key, Lock, CheckCircle, AlertCircle, ExternalLink, RefreshCw, Download, Clock, History, Undo2, Globe, Trash2, Bot, FolderOpen, FileText, Search, Copy, Check, Terminal, X, Cpu, Loader2, Eye, EyeOff, Shield, Zap, Palette } from 'lucide-react';
+import { Save, Key, Lock, CheckCircle, AlertCircle, ExternalLink, RefreshCw, Download, Clock, History, Undo2, Globe, Trash2, FolderOpen, FileText, Search, Copy, Check, Terminal, X, Loader2, Eye, EyeOff, Shield, Zap, Palette } from 'lucide-react';
 import { getSetting, setSetting, getAllServers } from '../utils/tauri';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +14,6 @@ import LanguageSettings from '../components/settings/LanguageSettings';
 import { manualCheckForUpdates } from '../components/UpdateChecker';
 import { cn } from '../utils/helpers';
 import { useServerStore } from '../stores/serverStore';
-import { useGameStore } from '../stores/gameStore';
 
 import {
     getUpdateSettings,
@@ -37,17 +36,6 @@ export default function Settings() {
     const [isSaving, setIsSaving] = useState(false);
     const [showCurseforgeKey, setShowCurseforgeKey] = useState(false);
     const [showSteamKey, setShowSteamKey] = useState(false);
-    const [nvidiaApiKey, setNvidiaApiKey] = useState('');
-    const [showNvidiaKey, setShowNvidiaKey] = useState(false);
-
-    // AI Provider state (NVIDIA cloud vs. local LM Studio)
-    const [aiProvider, setAiProvider] = useState<'nvidia' | 'lmstudio'>('nvidia');
-    const [lmStudioBaseUrl, setLmStudioBaseUrl] = useState('http://localhost:1234/v1');
-    const [lmStudioModel, setLmStudioModel] = useState('');
-    const [lmStudioApiKey, setLmStudioApiKey] = useState('');
-    const [showLmStudioKey, setShowLmStudioKey] = useState(false);
-    const [lmStudioModels, setLmStudioModels] = useState<string[]>([]);
-    const [lmStudioProbing, setLmStudioProbing] = useState(false);
     const [currentVersion, setCurrentVersion] = useState<string>('');
     const [startupTimeout, setStartupTimeout] = useState('1800');
 
@@ -92,7 +80,6 @@ export default function Settings() {
         }
     }, [activeServer]);
     const { t } = useTranslation();
-    const { showAseMode, setShowAseMode, activeGame, setActiveGame } = useGameStore();
 
     // API Verification State
     const [isVerifying, setIsVerifying] = useState(false);
@@ -176,21 +163,19 @@ export default function Settings() {
 
 
     /**
-     * Loads all persisted settings from the backend DB (API keys, AI provider +
-     * LM Studio config, startup/recovery options, path overrides) plus local
+     * Loads all persisted settings from the backend DB (API keys,
+     * startup/recovery options, path overrides) plus local
      * update settings, and populates the corresponding form state.
      */
     async function loadSettings() {
         try {
             const [
-                curseforgeKey, steamKey, timeout, nvidiaKey,
+                curseforgeKey, steamKey, timeout,
                 gasEnabled, gbDelay, minTray, maxCrash, timeWindow, winShortcut, headless, ucf, csp,
-                aiProviderVal, lmBaseUrl, lmModel, lmApiKey
             ] = await Promise.all([
                 getSetting('curseforge_api_key'),
                 getSetting('steam_api_key'),
                 getSetting('startup_timeout'),
-                getSetting('nvidia_api_key'),
                 getSetting('global_auto_start_enabled'),
                 getSetting('global_boot_delay'),
                 getSetting('start_minimized_to_tray'),
@@ -200,19 +185,10 @@ export default function Settings() {
                 getSetting('silent_headless_startup'),
                 getSetting('user_config_folder'),
                 getSetting('custom_steamcmd_path'),
-                getSetting('ai_provider'),
-                getSetting('lmstudio_base_url'),
-                getSetting('lmstudio_model'),
-                getSetting('lmstudio_api_key')
             ]);
             if (curseforgeKey) setCurseforgeApiKey(curseforgeKey);
             if (steamKey) setSteamApiKey(steamKey);
             if (timeout) setStartupTimeout(timeout);
-            if (nvidiaKey) setNvidiaApiKey(nvidiaKey);
-            if (aiProviderVal === 'lmstudio' || aiProviderVal === 'nvidia') setAiProvider(aiProviderVal);
-            if (lmBaseUrl) setLmStudioBaseUrl(lmBaseUrl);
-            if (lmModel) setLmStudioModel(lmModel);
-            if (lmApiKey) setLmStudioApiKey(lmApiKey);
             
             setGlobalAutoStartEnabled(gasEnabled === 'true');
             setGlobalBootDelay(gbDelay || '0');
@@ -252,11 +228,10 @@ export default function Settings() {
     /**
      * Serializes the fields that are only persisted via the Save button into a
      * stable string, used to detect unsaved edits by comparing against a
-     * baseline. AI provider + LM Studio fields autosave on change, so they are
-     * deliberately excluded here.
+     * baseline.
      */
     const persistedSnapshot = () => JSON.stringify([
-        curseforgeApiKey, steamApiKey, nvidiaApiKey, startupTimeout,
+        curseforgeApiKey, steamApiKey, startupTimeout,
         globalAutoStartEnabled, globalBootDelay, startMinimizedToTray,
         loopPreventionMaxCrashes, loopPreventionTimeWindowMins,
         windowsStartupShortcut, silentHeadlessStartup, userConfigFolder, customSteamcmdPath,
@@ -288,11 +263,10 @@ export default function Settings() {
 
         return () => clearTimeout(timer);
     }, [
-        curseforgeApiKey, steamApiKey, nvidiaApiKey, startupTimeout,
+        curseforgeApiKey, steamApiKey, startupTimeout,
         globalAutoStartEnabled, globalBootDelay, startMinimizedToTray,
         loopPreventionMaxCrashes, loopPreventionTimeWindowMins,
         windowsStartupShortcut, silentHeadlessStartup, userConfigFolder, customSteamcmdPath,
-        aiProvider, lmStudioBaseUrl, lmStudioModel, lmStudioApiKey,
         autoSaveEnabled, isLoading, isDirty
     ]);
 
@@ -432,55 +406,6 @@ export default function Settings() {
     };
 
     /**
-     * Switches the active AI provider (NVIDIA cloud vs. local LM Studio) and
-     * persists the choice immediately, so it takes effect without the global
-     * Save button — the Rust backend reads `ai_provider` live on each request.
-     */
-    const handleSelectProvider = async (provider: 'nvidia' | 'lmstudio') => {
-        setAiProvider(provider);
-        try {
-            await setSetting('ai_provider', provider);
-        } catch (err) {
-            console.error('Failed to persist AI provider:', err);
-            toast.error(t('settings.integrations.switchProviderFailed', 'Failed to switch provider'));
-        }
-    };
-
-    /**
-     * Probes the configured LM Studio server for its loaded models via the
-     * `lmstudio_list_models` command. Persists the API key, base URL and provider
-     * first so a successful probe is immediately usable, auto-selects the first
-     * loaded model when none is chosen, and surfaces connection errors as toasts.
-     */
-    const handleProbeLmStudio = async () => {
-        setLmStudioProbing(true);
-        try {
-            // Persist the key first so the backend uses it for the probe request.
-            await setSetting('lmstudio_api_key', lmStudioApiKey);
-            const models = await invoke<string[]>('lmstudio_list_models', { baseUrl: lmStudioBaseUrl });
-            setLmStudioModels(models);
-            // Persist URL (and provider) now so a successful probe is immediately usable.
-            await setSetting('lmstudio_base_url', lmStudioBaseUrl);
-            await setSetting('ai_provider', 'lmstudio');
-            if (models.length === 0) {
-                toast(t('settings.integrations.lmNoModel', 'Connected, but no model is loaded in LM Studio.'), { icon: '⚠️' });
-            } else {
-                toast.success(t('settings.integrations.modelsFound', { count: models.length, defaultValue: `Found ${models.length} model(s)` }));
-                // Auto-select and persist the loaded model if none chosen yet
-                if (!lmStudioModel) {
-                    setLmStudioModel(models[0]);
-                    await setSetting('lmstudio_model', models[0]);
-                }
-            }
-        } catch (err) {
-            toast.error(typeof err === 'string' ? err : t('settings.integrations.lmUnreachable', 'Failed to reach LM Studio'));
-            setLmStudioModels([]);
-        } finally {
-            setLmStudioProbing(false);
-        }
-    };
-
-    /**
      * Persists all Save-button-backed settings to the backend DB, synchronizes
      * the OS startup hooks (registry run key / Task Scheduler) with the current
      * options, and resets the unsaved-changes baseline.
@@ -493,11 +418,6 @@ export default function Settings() {
                 setSetting('curseforge_api_key', curseforgeApiKey),
                 setSetting('steam_api_key', steamApiKey),
                 setSetting('startup_timeout', startupTimeout),
-                setSetting('nvidia_api_key', nvidiaApiKey),
-                setSetting('ai_provider', aiProvider),
-                setSetting('lmstudio_base_url', lmStudioBaseUrl),
-                setSetting('lmstudio_model', lmStudioModel),
-                setSetting('lmstudio_api_key', lmStudioApiKey),
                 setSetting('global_auto_start_enabled', globalAutoStartEnabled ? 'true' : 'false'),
                 setSetting('global_boot_delay', globalBootDelay),
                 setSetting('start_minimized_to_tray', startMinimizedToTray ? 'true' : 'false'),
@@ -734,51 +654,6 @@ export default function Settings() {
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
                             <FolderOpen className="w-4 h-4 text-cyan-400" />
                             <span>{t('settings.integrations.systemDirs', 'System & Storage Directories')}</span>
-                        </div>
-
-                        {/* Game Support Options */}
-                        <div className="backdrop-blur-xl bg-slate-900/50 border border-white/10 rounded-3xl p-7 shadow-2xl hover:border-cyan-500/30 transition-all duration-300">
-                            <div className="flex items-start gap-4 mb-6">
-                                <div className="p-3 bg-gradient-to-br from-cyan-500/20 to-blue-600/10 border border-cyan-500/30 rounded-2xl shadow-inner">
-                                    <Cpu className="w-6 h-6 text-cyan-400" />
-                                </div>
-                                <div className="flex-1">
-                                    <h2 className="text-xl font-bold text-white mb-1">{t('settings.integrations.gameSupport', 'Game Support Options')}</h2>
-                                    <p className="text-sm text-slate-400 leading-relaxed">
-                                        {t('settings.integrations.gameSupportDesc', 'Toggle Evolved (ASE) support to display both ARK: Survival Evolved and ARK: Survival Ascended configuration sections. If disabled, Evolved features are hidden to keep the manager streamlined for Ascended.')}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-between p-4 bg-slate-950/60 border border-white/5 rounded-2xl">
-                                <div>
-                                    <h3 className="text-sm font-semibold text-white">{t('settings.integrations.enableAse', 'Enable Evolved (ASE) Support')}</h3>
-                                    <p className="text-xs text-slate-400 mt-1">{t('settings.integrations.enableAseDesc', 'Show both Evolved and Ascended server configurations across the manager')}</p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const newVal = !showAseMode;
-                                        setShowAseMode(newVal);
-                                        if (!newVal && activeGame === 'ASE') {
-                                            setActiveGame('ASA');
-                                        }
-                                    }}
-                                    className={cn(
-                                        "relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                                        showAseMode ? "bg-cyan-500 shadow-lg shadow-cyan-500/30" : "bg-slate-800 border-slate-700"
-                                    )}
-                                    role="switch"
-                                    aria-checked={showAseMode}
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className={cn(
-                                            "pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out",
-                                            showAseMode ? "translate-x-5" : "translate-x-0"
-                                        )}
-                                    />
-                                </button>
-                            </div>
                         </div>
 
                         {/* User Config Folder */}
@@ -1109,254 +984,6 @@ export default function Settings() {
                                 )}
                             </div>
                         </div>
-                    </div>
-
-                    {/* ── Section 3: Infinity AI Assistant Engine ── */}
-                    <div className="space-y-6 pt-4">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
-                            <Bot className="w-4 h-4 text-emerald-400" />
-                            <span>{t('settings.integrations.aiSection', 'Infinity AI Assistant Engine')}</span>
-                        </div>
-
-                        {/* AI Provider Selection Cards */}
-                        <div className="backdrop-blur-xl bg-slate-900/50 border border-white/10 rounded-3xl p-7 shadow-2xl">
-                            <div className="flex items-start gap-4 mb-6">
-                                <div className="p-3 bg-gradient-to-br from-emerald-500/20 to-cyan-600/10 border border-emerald-500/30 rounded-2xl shadow-inner">
-                                    <Bot className="w-6 h-6 text-emerald-400" />
-                                </div>
-                                <div className="flex-1">
-                                    <h2 className="text-xl font-bold text-white mb-1">{t('settings.integrations.aiProvider', 'AI Engine Provider')}</h2>
-                                    <p className="text-sm text-slate-400">
-                                        {t('settings.integrations.aiProviderDesc', 'Choose between NVIDIA cloud models or a local LM Studio server for autonomous server management.')}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <button
-                                    onClick={() => handleSelectProvider('nvidia')}
-                                    className={cn(
-                                        "text-left p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden group",
-                                        aiProvider === 'nvidia'
-                                            ? "bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border-emerald-500/50 shadow-lg shadow-emerald-500/10"
-                                            : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                                    )}
-                                >
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-2">
-                                            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                                                <Bot className="w-4 h-4" />
-                                            </div>
-                                            <span className="font-bold text-white">NVIDIA Cloud API</span>
-                                        </div>
-                                        {aiProvider === 'nvidia' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
-                                                {t('common.active', 'Active')}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        {t('settings.integrations.nvidiaDesc', 'High-performance Llama 3.1 & Nemotron models powered by NVIDIA NIM cloud architecture.')}
-                                    </p>
-                                </button>
-
-                                <button
-                                    onClick={() => handleSelectProvider('lmstudio')}
-                                    className={cn(
-                                        "text-left p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden group",
-                                        aiProvider === 'lmstudio'
-                                            ? "bg-gradient-to-br from-cyan-500/15 via-blue-500/10 to-transparent border-cyan-500/50 shadow-lg shadow-cyan-500/10"
-                                            : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                                    )}
-                                >
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-2">
-                                            <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
-                                                <Cpu className="w-4 h-4" />
-                                            </div>
-                                            <span className="font-bold text-white">{t('settings.integrations.localLmStudio', 'Local LM Studio')}</span>
-                                        </div>
-                                        {aiProvider === 'lmstudio' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 text-[10px] font-bold border border-cyan-500/30">
-                                                {t('common.active', 'Active')}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        {t('settings.integrations.lmStudioDesc', '100% offline, private, self-hosted LLM running directly on your own GPU/CPU hardware.')}
-                                    </p>
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* NVIDIA AI API Key Details */}
-                        {aiProvider === 'nvidia' && (
-                            <div className="backdrop-blur-xl bg-slate-900/50 border border-white/10 rounded-3xl p-7 shadow-2xl animate-in fade-in duration-300">
-                                <div className="flex items-start justify-between gap-4 mb-6">
-                                    <div className="flex items-start gap-4">
-                                        <div className="p-3 bg-gradient-to-br from-emerald-500/20 to-cyan-600/10 border border-emerald-500/30 rounded-2xl shadow-inner">
-                                            <Bot className="w-6 h-6 text-emerald-400" />
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <h2 className="text-xl font-bold text-white">NVIDIA NIM API Key</h2>
-                                                {nvidiaApiKey ? (
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold flex items-center gap-1">
-                                                        <CheckCircle className="w-3 h-3" /> {t('settings.integrations.configured', 'Configured')}
-                                                    </span>
-                                                ) : (
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold flex items-center gap-1">
-                                                        <AlertCircle className="w-3 h-3" /> {t('settings.integrations.keyNeeded', 'Key Needed')}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-sm text-slate-400 mt-1">
-                                                {t('settings.integrations.nvidiaKeyDesc', 'Required for Infinity AI to assist with server optimizations and logs.')}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <button
-                                        onClick={() => openUrl('https://build.nvidia.com/')}
-                                        className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-emerald-500/20 shrink-0"
-                                    >
-                                        <ExternalLink className="w-3.5 h-3.5" />
-                                        <span>{t('settings.integrations.getNvidiaKey', 'Get Free NVIDIA Key')}</span>
-                                    </button>
-                                </div>
-
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                            NVIDIA API Key (nvapi-...)
-                                        </label>
-                                        <div className="relative flex items-center">
-                                            <Lock className="absolute left-4 w-4 h-4 text-slate-500" />
-                                            <input
-                                                type={showNvidiaKey ? 'text' : 'password'}
-                                                value={nvidiaApiKey}
-                                                onChange={(e) => setNvidiaApiKey(e.target.value)}
-                                                placeholder="nvapi-..."
-                                                className="w-full pl-11 pr-24 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20 placeholder-slate-500 transition-all"
-                                            />
-                                            <div className="absolute right-2 flex items-center gap-1">
-                                                {nvidiaApiKey && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleCopyText(nvidiaApiKey, 'nvidia')}
-                                                        className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
-                                                        title={t('settings.integrations.copyKey', 'Copy key')}
-                                                    >
-                                                        {copiedField === 'nvidia' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                                                    </button>
-                                                )}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setShowNvidiaKey(!showNvidiaKey)}
-                                                    className="px-2.5 py-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors text-xs font-medium"
-                                                >
-                                                    {showNvidiaKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Local LM Studio Configuration */}
-                        {aiProvider === 'lmstudio' && (
-                            <div className="backdrop-blur-xl bg-slate-900/50 border border-white/10 rounded-3xl p-7 shadow-2xl animate-in fade-in duration-300 space-y-6">
-                                <div className="flex items-start gap-4">
-                                    <div className="p-3 bg-gradient-to-br from-cyan-500/20 to-blue-600/10 border border-cyan-500/30 rounded-2xl shadow-inner">
-                                        <Terminal className="w-6 h-6 text-cyan-400" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-xl font-bold text-white">{t('settings.integrations.lmEndpoint', 'LM Studio Local Server Endpoint')}</h2>
-                                        <p className="text-sm text-slate-400 mt-1">
-                                            {t('settings.integrations.lmEndpointDesc', 'Connect to your locally running LM Studio HTTP server (`http://localhost:1234/v1`).')}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                            {t('settings.integrations.baseUrl', 'Server Base URL')}
-                                        </label>
-                                        <div className="relative flex items-center">
-                                            <Globe className="absolute left-4 w-4 h-4 text-slate-500" />
-                                            <input
-                                                type="text"
-                                                value={lmStudioBaseUrl}
-                                                onChange={(e) => setLmStudioBaseUrl(e.target.value)}
-                                                onBlur={() => setSetting('lmstudio_base_url', lmStudioBaseUrl).catch(() => {})}
-                                                placeholder="http://localhost:1234/v1"
-                                                className="w-full pl-11 pr-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                            {t('settings.integrations.apiToken', 'API Token (Optional)')}
-                                        </label>
-                                        <div className="relative flex items-center">
-                                            <Lock className="absolute left-4 w-4 h-4 text-slate-500" />
-                                            <input
-                                                type={showLmStudioKey ? 'text' : 'password'}
-                                                value={lmStudioApiKey}
-                                                onChange={(e) => setLmStudioApiKey(e.target.value)}
-                                                onBlur={() => setSetting('lmstudio_api_key', lmStudioApiKey).catch(() => {})}
-                                                placeholder={t('settings.integrations.apiTokenPlaceholder', 'Leave blank for local server')}
-                                                className="w-full pl-11 pr-12 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowLmStudioKey(!showLmStudioKey)}
-                                                className="absolute right-3 text-slate-400 hover:text-white"
-                                            >
-                                                {showLmStudioKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                                        {t('settings.integrations.modelName', 'Loaded Model Name')}
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <input
-                                            type="text"
-                                            value={lmStudioModel}
-                                            onChange={(e) => setLmStudioModel(e.target.value)}
-                                            onBlur={() => setSetting('lmstudio_model', lmStudioModel).catch(() => {})}
-                                            placeholder={t('settings.integrations.modelPlaceholder', 'Auto-detect or type model id')}
-                                            list="lmstudio-models"
-                                            className="flex-1 px-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 transition-all"
-                                        />
-                                        <datalist id="lmstudio-models">
-                                            {lmStudioModels.map((m) => <option key={m} value={m} />)}
-                                        </datalist>
-                                        <button
-                                            onClick={handleProbeLmStudio}
-                                            disabled={lmStudioProbing}
-                                            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-cyan-500/20 disabled:opacity-50"
-                                        >
-                                            <RefreshCw className={cn("w-4 h-4", lmStudioProbing && "animate-spin")} />
-                                            <span>{t('settings.integrations.detectModels', 'Detect Models')}</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {lmStudioModels.length > 0 && (
-                                    <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-4 flex items-center gap-3 text-xs text-cyan-300 font-medium">
-                                        <CheckCircle className="w-4 h-4 text-cyan-400 shrink-0" />
-                                        <span>{t('settings.integrations.lmConnected', { count: lmStudioModels.length, defaultValue: `Connected to LM Studio — ${lmStudioModels.length} active model(s) detected.` })}</span>
-                                    </div>
-                                )}
-                            </div>
-                        )}
                     </div>
 
                 </div>

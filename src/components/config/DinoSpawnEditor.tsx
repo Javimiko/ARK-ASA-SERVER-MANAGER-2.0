@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, ShieldAlert, ArrowRight, Dna } from 'lucide-react';
-import { VANILLA_CREATURES } from '../../ase/data/creatures';
+import { VANILLA_CREATURES } from '../../data/creatures';
 
 interface DinoSpawnEditorProps {
   value: string;

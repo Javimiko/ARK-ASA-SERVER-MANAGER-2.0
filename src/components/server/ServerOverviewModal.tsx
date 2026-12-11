@@ -9,13 +9,12 @@ import { cn } from '../../utils/helpers';
 import { toast } from 'react-hot-toast';
 import { openInExplorer } from '../../utils/tauri';
 import { useServerStore } from '../../stores/serverStore';
-import { useAseServerStore } from '../../ase/stores/aseServerStore';
 import InGameAdminModal from './InGameAdminModal';
 
 interface ServerOverviewModalProps {
     isOpen: boolean;
     onClose: () => void;
-    server: any; // Supports ASA (Server) and ASE (AseServer)
+    server: any;
     publicIp?: string | null;
 }
 
@@ -28,12 +27,10 @@ export default function ServerOverviewModal({
     const { t } = useTranslation();
     const [showAdminPassword, setShowAdminPassword] = useState(false);
     const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
-    const asaVersions = useServerStore((state) => state.serverVersions);
-    const aseVersions = useAseServerStore((state) => state.serverVersions);
+    const serverVersions = useServerStore((state) => state.serverVersions);
 
     if (!isOpen || !server) return null;
 
-    const isASE = server.serverType === 'ASE' || ('mapName' in server && !('config' in server));
     const gamePort = server.ports?.gamePort ?? server.port ?? 7777;
     const queryPort = server.ports?.queryPort ?? server.queryPort ?? 27015;
     const rconPort = server.ports?.rconPort ?? server.rconPort ?? 27020;
@@ -45,7 +42,7 @@ export default function ServerOverviewModal({
     const installPath = server.installPath || 'N/A';
     const displayIp = publicIp || '127.0.0.1';
     const clusterId = server.config?.clusterId ?? server.clusterId ?? null;
-    const serverVersion = isASE ? aseVersions[server.id] : asaVersions[server.id];
+    const serverVersion = serverVersions[server.id];
 
     const handleCopy = (text: string, label: string) => {
         navigator.clipboard.writeText(text);
@@ -77,7 +74,7 @@ export default function ServerOverviewModal({
                         <div className="flex items-center gap-3">
                             <div className={cn(
                                 "p-2.5 rounded-xl border shadow-md flex-shrink-0",
-                                isASE ? "bg-amber-500/10 border-amber-500/30 text-amber-400" : "bg-sky-500/10 border-sky-500/30 text-sky-400"
+                                "bg-sky-500/10 border-sky-500/30 text-sky-400"
                             )}>
                                 <ServerIcon className="w-5 h-5" />
                             </div>
@@ -86,9 +83,9 @@ export default function ServerOverviewModal({
                                     <h2 className="text-lg font-black text-white tracking-wide truncate">{server.name}</h2>
                                     <span className={cn(
                                         "text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider border flex-shrink-0",
-                                        isASE ? "bg-amber-500/20 text-amber-300 border-amber-500/30" : "bg-sky-500/20 text-sky-300 border-sky-500/30"
+                                        "bg-sky-500/20 text-sky-300 border-sky-500/30"
                                     )}>
-                                        {isASE ? 'ASE' : 'ASA'}
+                                        ASA
                                     </span>
                                 </div>
                                 <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
@@ -383,7 +380,6 @@ export default function ServerOverviewModal({
                     onClose={() => setIsAdminModalOpen(false)}
                     adminPassword={adminPassword}
                     serverName={server.name}
-                    gameType={isASE ? 'ASE' : 'ASA'}
                     installPath={installPath}
                 />
             )}

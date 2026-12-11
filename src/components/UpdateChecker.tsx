@@ -9,7 +9,6 @@ import { Download, X, RefreshCw, AlertCircle, Clock, Rocket, ExternalLink, Archi
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
 import { useServerStore } from '../stores/serverStore';
-import { useAseServerStore } from '../ase/stores/aseServerStore';
 import { getSetting } from '../utils/tauri';
 import {
     addUpdateHistory,
@@ -249,20 +248,7 @@ export default function UpdateChecker() {
                 }
             }
 
-            // 2. Broadcast to ASE servers
-            const aseServers = useAseServerStore.getState().servers;
-            const { sendAseRcon } = await import('../ase/utils/aseCommands');
-            for (const s of aseServers) {
-                if (s.status === 'online' || s.status === 'running') {
-                    try {
-                        await sendAseRcon(s.id, `Broadcast "Server Manager is updating to v${newVersion}..."`);
-                    } catch (e) {
-                        console.error(`Failed to send RCON update broadcast to ASE server #${s.id}:`, e);
-                    }
-                }
-            }
-
-            // 3. Post to Discord Webhooks
+            // 2. Post to Discord Webhooks
             const payload = {
                 embeds: [
                     {

@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { toast } from 'react-hot-toast';
 import i18n from '../i18n';
 import { rconBroadcast, rconCommand, stopServer } from '../utils/tauri';
-import { aseRconBroadcast, aseRconCommand, stopAseServer } from '../ase/utils/aseCommands';
 
 export interface ActiveShutdown {
     serverId: number;
@@ -50,11 +49,7 @@ export const useTimedShutdownStore = create<TimedShutdownStore>((set, get) => ({
 
         const sendBroadcast = async (msg: string) => {
             try {
-                if (serverType === 'ASE') {
-                    await aseRconBroadcast(serverId, msg);
-                } else {
-                    await rconBroadcast(serverId, msg);
-                }
+                await rconBroadcast(serverId, msg);
             } catch (err) {
                 console.warn(`[TimedShutdown] Failed to send broadcast to server ${serverId}:`, err);
             }
@@ -62,11 +57,7 @@ export const useTimedShutdownStore = create<TimedShutdownStore>((set, get) => ({
 
         const sendSaveWorld = async () => {
             try {
-                if (serverType === 'ASE') {
-                    await aseRconCommand(serverId, 'SaveWorld');
-                } else {
-                    await rconCommand(serverId, 'SaveWorld');
-                }
+                await rconCommand(serverId, 'SaveWorld');
             } catch (err) {
                 console.warn(`[TimedShutdown] Failed to send SaveWorld to server ${serverId}:`, err);
             }
@@ -74,11 +65,7 @@ export const useTimedShutdownStore = create<TimedShutdownStore>((set, get) => ({
 
         const executeStop = async () => {
             try {
-                if (serverType === 'ASE') {
-                    await stopAseServer(serverId);
-                } else {
-                    await stopServer(serverId);
-                }
+                await stopServer(serverId);
                 toast.success(i18n.t('timedShutdown.toast.stopped', { defaultValue: 'Server "{{name}}" has shut down safely.', name: serverName }));
             } catch (err) {
                 toast.error(i18n.t('timedShutdown.toast.stopFailed', { defaultValue: 'Failed to stop server "{{name}}": {{error}}', name: serverName, error: String(err) }));
@@ -178,11 +165,7 @@ export const useTimedShutdownStore = create<TimedShutdownStore>((set, get) => ({
             }
             // Send cancellation broadcast
             const cancelMsg = 'ℹ️ ' + i18n.t('timedShutdown.broadcastCancelled', 'Scheduled server shutdown has been CANCELLED by server administrator.');
-            if (existing.serverType === 'ASE') {
-                aseRconBroadcast(serverId, cancelMsg).catch(() => {});
-            } else {
-                rconBroadcast(serverId, cancelMsg).catch(() => {});
-            }
+            rconBroadcast(serverId, cancelMsg).catch(() => {});
 
             toast.success(i18n.t('timedShutdown.toast.cancelled', { defaultValue: 'Shutdown cancelled for "{{name}}"', name: existing.serverName }));
 

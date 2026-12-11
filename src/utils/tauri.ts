@@ -300,10 +300,6 @@ export async function previewImportSettings(installPath: string, serverType: 'AS
     return await invoke('preview_import_settings', { installPath, serverType });
 }
 
-export async function importAseServer(installPath: string, name: string, overrides?: Partial<ImportPreview>): Promise<any> {
-    return await invoke('import_ase_server', { installPath, name, overrides: overrides || null });
-}
-
 export async function toggleServerAutomation(serverId: number, toggleType: 'auto_start' | 'auto_stop' | 'intelligent_mode', enabled: boolean): Promise<void> {
     return await invoke('toggle_automation', { serverId, toggleType, enabled });
 }
@@ -864,136 +860,8 @@ export async function validateClusterConfiguration(clusterId: number): Promise<C
 // Discord Bridge Commands
 // ============================================================================
 
-export interface DiscordBridgeConfig {
-    cluster_id: number;
-    enabled: boolean;
-    bot_token: string;
-    guild_id: string;
-    channel_id: string;
-    admin_channel_id: string;
-    admin_role_ids: string[];
-    moderator_role_ids: string[];
-    game_to_discord: boolean;
-    discord_to_game: boolean;
-    server_list_enabled: boolean;
-    server_list_channel_id: string;
-    server_list_message_id: string;
-    player_list_enabled: boolean;
-    player_list_channel_id: string;
-    player_list_message_id: string;
-    show_tribe_names: boolean;
-    show_playtime: boolean;
-    notifications_channel_id?: string;
-    notify_player_join_leave?: boolean;
-    notify_server_crashes?: boolean;
-    notify_server_recovery?: boolean;
-    notify_scheduled_restarts?: boolean;
-    notify_backup_completion?: boolean;
-    notify_performance_alerts?: boolean;
-    notify_mod_watchdog?: boolean;
-    notify_anti_cheat?: boolean;
-    status_update_interval?: number;
-}
-
-export async function saveDiscordBridgeConfig(config: DiscordBridgeConfig): Promise<void> {
-    return await invoke('save_discord_bridge_config', { config });
-}
-
-export async function getDiscordBridgeConfig(clusterId: number): Promise<DiscordBridgeConfig | null> {
-    return await invoke('get_discord_bridge_config', { clusterId });
-}
-
-export async function testDiscordConnection(botToken: string, channelId: string): Promise<string> {
-    return await invoke('test_discord_bridge_connection', { botToken, channelId }); // Use correct backend command name
-}
-
-export async function generateBotInviteUrl(botToken: string): Promise<string> {
-    return await invoke('generate_bot_invite_url', { botToken });
-}
-
-export async function startDiscordBridge(): Promise<void> {
-    return await invoke('start_discord_bridge');
-}
-
-export async function stopDiscordBridge(): Promise<void> {
-    return await invoke('stop_discord_bridge');
-}
-
 export async function sendDiscordStatusUpdate(): Promise<void> {
     return await invoke('send_discord_status_update');
-}
-
-export interface DiscordPlayerLink {
-    discord_user_id: string;
-    steam_id: string;
-    player_name?: string;
-    cluster_id: number;
-    linked_at: string;
-    verified: boolean;
-}
-
-export async function getDiscordPlayerLinks(clusterId?: number): Promise<DiscordPlayerLink[]> {
-    return await invoke('get_discord_player_links', { clusterId: clusterId || null });
-}
-
-export async function unlinkDiscordPlayer(discordUserId: string): Promise<void> {
-    return await invoke('unlink_discord_player', { discordUserId });
-}
-
-export interface DiscordAuditLogEntry {
-    id: number;
-    discordUserId: string;
-    discordUsername: string;
-    guildId: string;
-    serverId: number | null;
-    actionType: string;
-    details: string | null;
-    result: string;
-    errorMessage: string | null;
-    createdAt: string;
-}
-
-export async function getDiscordAuditLogs(limit?: number): Promise<DiscordAuditLogEntry[]> {
-    return await invoke('get_discord_audit_logs', { limit: limit || null });
-}
-
-export async function clearDiscordAuditLogs(): Promise<void> {
-    return await invoke('clear_discord_audit_logs');
-}
-
-export interface DiscordDiagnosticsInfo {
-    isRunning: boolean;
-    gatewayConnected: boolean;
-    commandsProcessed: number;
-    uptimeSeconds: number;
-    guildId: string;
-    statusChannelId: string;
-    playerChannelId: string;
-    crossChatChannelId: string;
-    alertsChannelId: string;
-    adminChannelId: string;
-    pendingActionsCount: number;
-    linkedPlayersCount: number;
-}
-
-export async function getDiscordDiagnostics(clusterId: number): Promise<DiscordDiagnosticsInfo> {
-    return await invoke('get_discord_diagnostics', { clusterId });
-}
-
-export async function triggerDiscordSetup(clusterId: number, guildId: string): Promise<Record<string, unknown>> {
-    return await invoke('trigger_discord_setup', { clusterId, guildId });
-}
-
-export async function refreshDiscordDashboard(clusterId?: number): Promise<void> {
-    return await invoke('refresh_discord_dashboard', { clusterId: clusterId || null });
-}
-
-export async function getDiscordRateLimitConfig(clusterId: number): Promise<[number, number] | null> {
-    return await invoke('get_discord_rate_limit_config', { clusterId });
-}
-
-export async function setDiscordRateLimitConfig(clusterId: number, maxMessagesPerWindow: number, windowSeconds: number): Promise<void> {
-    return await invoke('set_discord_rate_limit_config', { clusterId, maxMessagesPerWindow, windowSeconds });
 }
 
 export interface ServerHealthInfo {
@@ -1288,73 +1156,17 @@ export async function setServerStartupConfig(serverId: number, delay: number, pr
 
 // --- ASE Cluster Commands ---
 
-export async function createAseCluster(name: string, serverIds: number[], clusterDir?: string): Promise<Cluster> {
-    return await invoke('create_ase_cluster', { name, serverIds, clusterDir: clusterDir || null });
-}
-
-export async function getAseClusters(): Promise<Cluster[]> {
-    return await invoke('get_ase_clusters');
-}
-
-export async function deleteAseCluster(clusterId: number): Promise<void> {
-    return await invoke('delete_ase_cluster', { clusterId });
-}
-
-export async function updateAseCluster(clusterId: number, name?: string, newPath?: string, moveData?: boolean): Promise<void> {
-    return await invoke('update_ase_cluster', { clusterId, name: name || null, newPath: newPath || null, moveData: moveData || false });
-}
-
-export async function addServerToAseCluster(clusterId: number, serverId: number): Promise<void> {
-    return await invoke('add_ase_server_to_cluster', { clusterId, serverId });
-}
-
-export async function removeServerFromAseCluster(clusterId: number, serverId: number): Promise<void> {
-    return await invoke('remove_ase_server_from_cluster', { clusterId, serverId });
-}
-
 export async function getAseClusterStatus(clusterId: number): Promise<ClusterStatus> {
     return await invoke('get_ase_cluster_status', { clusterId });
-}
-
-export async function startAseCluster(clusterId: number): Promise<void> {
-    return await invoke('start_ase_cluster', { clusterId });
-}
-
-export async function stopAseCluster(clusterId: number): Promise<void> {
-    return await invoke('stop_ase_cluster', { clusterId });
 }
 
 export async function restartAseCluster(clusterId: number): Promise<void> {
     return await invoke('restart_ase_cluster', { clusterId });
 }
 
-export async function toggleAseClusterCrossChat(clusterId: number, enabled: boolean): Promise<void> {
-    return await invoke('toggle_ase_cluster_cross_chat', { clusterId, enabled });
-}
-
-export async function getAseClusterCrossChatStatus(clusterId: number): Promise<boolean> {
-    return await invoke('get_ase_cluster_cross_chat_status', { clusterId });
-}
-
-export async function validateAseClusterConfiguration(clusterId: number): Promise<ClusterValidationResult> {
-    return await invoke('validate_ase_cluster_configuration', { clusterId });
-}
-
 
 
 // --- ASE Discord Bridge ---
-export async function saveAseDiscordBridgeConfig(config: DiscordBridgeConfig): Promise<void> {
-    return await invoke('save_ase_discord_bridge_config', { config });
-}
-
-export async function getAseDiscordBridgeConfig(clusterId: number): Promise<DiscordBridgeConfig | null> {
-    return await invoke('get_ase_discord_bridge_config', { clusterId });
-}
-
-export async function testAseDiscordBridgeConnection(botToken: string, channelId: string): Promise<boolean> {
-    return await invoke('test_ase_discord_bridge_connection', { botToken, channelId });
-}
-
 export async function startAseDiscordBridge(): Promise<void> {
     return await invoke('start_ase_discord_bridge');
 }

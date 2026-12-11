@@ -257,12 +257,6 @@ export interface ConfigTemplate {
     settings: Record<string, any>;
 }
 
-export interface ValidationResult {
-    valid: boolean;
-    errors: string[];
-    warnings: string[];
-}
-
 export interface PlayerStats {
     steamId: string;
     displayName: string;
@@ -327,31 +321,6 @@ export interface PluginScanResult {
     pdbMissing: boolean;
 }
 
-export interface AseInstalledMod {
-    id: number;
-    serverId: number;
-    workshopId: string;
-    name: string;
-    version: string;
-    installedAt: string;
-    enabled: boolean;
-    loadOrder: number;
-    description?: string;
-    author?: string;
-    previewUrl?: string;
-    cachedImageUrl?: string;
-    workshopUrl?: string;
-    subscribers?: number;
-    fileSize?: number;
-    timeUpdated?: number;
-    timeCreated?: number;
-    tags?: string[];
-    modStatus?: string;
-    downloadStatus?: string;
-    healthStatus?: string;
-    dependencies?: string[];
-}
-
 export interface WorkshopSearchResult {
     workshopId: string;
     title: string;
@@ -363,23 +332,6 @@ export interface WorkshopSearchResult {
     author: string;
     workshopUrl: string;
     tags: string[];
-}
-
-export interface ModValidationReport {
-    workshopId: string;
-    isValid: boolean;
-    issues: string[];
-    fileCount: number;
-    totalSize: number;
-    modDir: string;
-    hasUcas: boolean;
-    hasUtoc: boolean;
-    hasModFile: boolean;
-    hasModInfo: boolean;
-    hasModmetaInfo: boolean;
-    hasAssets: boolean;
-    hasActiveModsEntry: boolean;
-    hasUnextractedZ: boolean;
 }
 
 export * from './boost.types';

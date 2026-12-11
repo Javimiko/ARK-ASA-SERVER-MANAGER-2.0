@@ -5,7 +5,6 @@ import { exit } from '@tauri-apps/plugin-process';
 import { AlertTriangle, X, Minimize2, LogOut, CheckSquare, Square } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useServerStore } from '../../stores/serverStore';
-import { useAseServerStore } from '../../ase/stores/aseServerStore';
 
 interface CloseAppModalProps {
     isOpen: boolean;
@@ -15,10 +14,7 @@ interface CloseAppModalProps {
 export default function CloseAppModal({ isOpen, onClose }: CloseAppModalProps) {
     const { t } = useTranslation();
     const { servers } = useServerStore();
-    const aseServers = useAseServerStore((state) => state.servers);
-    const runningServers = 
-        servers.filter((s) => s.status === 'running' || s.status === 'online').length +
-        aseServers.filter((s) => s.status === 'running' || s.status === 'online').length;
+    const runningServers = servers.filter((s) => s.status === 'running' || s.status === 'online').length;
 
     const [selectedAction, setSelectedAction] = useState<'tray' | 'exit'>(
         runningServers > 0 ? 'tray' : 'exit'

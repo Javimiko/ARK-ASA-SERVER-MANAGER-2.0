@@ -12,13 +12,6 @@ import {
     writeFileContent,
     createBackup,
 } from '../utils/tauri';
-import {
-    readAseIniRaw,
-    writeAseIniRaw,
-    getInstalledAseMods,
-    downloadWorkshopMod,
-    createAseConfigBackup,
-} from '../ase/utils/aseCommands';
 
 // ============================================================================
 // Multiplier & Parser Helpers
@@ -80,7 +73,6 @@ export async function exportServerToPreset(
         tags: string[];
     }
 ): Promise<ArkServerPreset> {
-    const isAse = server.serverType === 'ASE';
     let gus = '';
     let gameIni = '';
     let modsList: ArkServerPreset['mods'] = [];
@@ -88,9 +80,7 @@ export async function exportServerToPreset(
     // 1. Read INI configurations
     try {
         if (options.includeGameUserSettings) {
-            gus = isAse
-                ? (await readAseIniRaw(server.id, 'GameUserSettings')) || ''
-                : (await readConfig(server.id, 'GameUserSettings')) || '';
+            gus = (await readConfig(server.id, 'GameUserSettings')) || '';
             gus = sanitizeIniForExport(gus, options.includePasswords);
         }
     } catch (e) {
@@ -99,9 +89,7 @@ export async function exportServerToPreset(
 
     try {
         if (options.includeGameIni) {
-            gameIni = isAse
-                ? (await readAseIniRaw(server.id, 'Game')) || ''
-                : (await readConfig(server.id, 'Game')) || '';
+            gameIni = (await readConfig(server.id, 'Game')) || '';
             gameIni = sanitizeIniForExport(gameIni, options.includePasswords);
         }
     } catch (e) {
@@ -111,27 +99,15 @@ export async function exportServerToPreset(
     // 2. Read Installed Mods
     if (options.includeMods) {
         try {
-            if (isAse) {
-                const aseMods = await getInstalledAseMods(server.id);
-                modsList = (aseMods || []).map((m: any, idx: number) => ({
-                    id: String(m.modId || m.id),
-                    name: m.name || `Mod ${m.modId || m.id}`,
-                    version: m.version,
-                    author: m.author,
-                    loadOrder: idx,
-                    enabled: m.enabled ?? true,
-                }));
-            } else {
-                const asaMods = await getInstalledMods(server.id);
-                modsList = (asaMods || []).map((m: any, idx: number) => ({
-                    id: String(m.id || m.modId),
-                    name: m.name || `Mod ${m.id}`,
-                    version: m.version,
-                    author: m.author,
-                    loadOrder: m.loadOrder ?? idx,
-                    enabled: m.enabled ?? true,
-                }));
-            }
+            const asaMods = await getInstalledMods(server.id);
+            modsList = (asaMods || []).map((m: any, idx: number) => ({
+                id: String(m.id || m.modId),
+                name: m.name || `Mod ${m.id}`,
+                version: m.version,
+                author: m.author,
+                loadOrder: m.loadOrder ?? idx,
+                enabled: m.enabled ?? true,
+            }));
         } catch (e) {
             console.warn('Could not read installed mods during preset export:', e);
         }
@@ -146,7 +122,7 @@ export async function exportServerToPreset(
         name: metadata.name.trim() || `${server.name} Template`,
         description: metadata.description.trim() || `Configured from server ${server.name}`,
         author: metadata.author.trim() || 'Server Admin',
-        serverType: isAse ? 'ASE' : 'ASA',
+        serverType: 'ASA',
         targetMap: server.config?.mapName,
         tags: metadata.tags.length > 0 ? metadata.tags : ['Custom', server.serverType],
         createdAt: new Date().toISOString(),
@@ -261,18 +237,13 @@ export async function applyPresetToServer(
     preset: ArkServerPreset,
     options: PresetImportOptions
 ): Promise<{ success: boolean; appliedModsCount: number; backupCreated: boolean }> {
-    const isAse = server.serverType === 'ASE';
     let backupCreated = false;
     let appliedModsCount = 0;
 
     // 1. Create safety backup of existing INI configs
     if (options.createBackupFirst) {
         try {
-            if (isAse) {
-                await createAseConfigBackup(server.id);
-            } else {
-                await createBackup(server.id, 'manual');
-            }
+            await createBackup(server.id, 'manual');
             backupCreated = true;
         } catch (e) {
             console.warn('Automatic pre-apply config backup failed, proceeding with caution:', e);
@@ -286,9 +257,7 @@ export async function applyPresetToServer(
 
             // Preserve existing server's SessionName, passwords, and ports if present on target server
             try {
-                const existingGus = isAse
-                    ? await readAseIniRaw(server.id, 'GameUserSettings')
-                    : await readConfig(server.id, 'GameUserSettings');
+                const existingGus = await readConfig(server.id, 'GameUserSettings');
 
                 if (existingGus) {
                     const keysToPreserve = [
@@ -314,19 +283,11 @@ export async function applyPresetToServer(
                 console.warn('Could not read existing GameUserSettings to preserve identity:', err);
             }
 
-            if (isAse) {
-                await writeAseIniRaw(server.id, 'GameUserSettings', targetGus);
-            } else {
-                await saveConfig(server.id, 'GameUserSettings', targetGus);
-            }
+            await saveConfig(server.id, 'GameUserSettings', targetGus);
         }
 
         if (preset.configs.gameIni) {
-            if (isAse) {
-                await writeAseIniRaw(server.id, 'Game', preset.configs.gameIni);
-            } else {
-                await saveConfig(server.id, 'Game', preset.configs.gameIni);
-            }
+            await saveConfig(server.id, 'Game', preset.configs.gameIni);
         }
     }
 
@@ -360,15 +321,11 @@ export async function applyPresetToServer(
     if (options.applyMods && preset.mods && preset.mods.length > 0) {
         for (const mod of preset.mods) {
             try {
-                if (isAse) {
-                    await downloadWorkshopMod(server.id, mod.id, mod.name || `Mod-${mod.id}`);
-                } else {
-                    await installMod(server.id, {
-                        id: mod.id,
-                        name: mod.name || `Mod-${mod.id}`,
-                        serverType: 'ASA',
-                    });
-                }
+                await installMod(server.id, {
+                    id: mod.id,
+                    name: mod.name || `Mod-${mod.id}`,
+                    serverType: 'ASA',
+                });
                 appliedModsCount++;
             } catch (err) {
                 console.warn(`Could not install preset mod ${mod.name} (${mod.id}):`, err);

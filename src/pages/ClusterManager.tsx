@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Network, Trash2, Loader2, Play, Square, RotateCw, MessageCircle, FlaskConical, ChevronDown, ChevronUp, Pencil, FolderOpen, Search, Clock, Globe, X, Copy, Check, Info } from 'lucide-react';
+import { Plus, Network, Trash2, Loader2, Play, Square, RotateCw, MessageCircle, FlaskConical, Pencil, FolderOpen, Search, Clock, Globe, X, Copy, Check, Info } from 'lucide-react';
 import { cn } from '../utils/helpers';
 import { createCluster, getClusters, deleteCluster, startCluster, stopCluster, restartCluster, getClusterCrossChatStatus, selectFolder, validateClusterConfiguration, addServerToCluster, removeServerFromCluster, scanExistingClusters, type ClusterValidationResult, type ClusterValidationIssue } from '../utils/tauri';
 import { startServer, stopServer } from '../utils/tauri';
@@ -9,7 +9,6 @@ import toast from 'react-hot-toast';
 import { useServerStore } from '../stores/serverStore';
 import { useTauriEvent } from '../hooks/useTauriEvent';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import DiscordBridgeSettings from '../components/cluster/DiscordBridgeSettings';
 import EditClusterDialog from '../components/cluster/EditClusterDialog';
 import VisualClusterBuilder from '../components/cluster/VisualClusterBuilder';
 import CrossChatConfigDialog from '../components/cluster/CrossChatConfigDialog';
@@ -28,7 +27,6 @@ export default function ClusterManager() {
     const [stoppingCluster, setStoppingCluster] = useState<number | null>(null);
     const [restartingCluster, setRestartingCluster] = useState<number | null>(null);
     const [crossChatStatus, setCrossChatStatus] = useState<Record<number, boolean>>({});
-    const [expandedDiscord, setExpandedDiscord] = useState<number | null>(null);
     const [editCluster, setEditCluster] = useState<Cluster | null>(null);
     const [showGuide, setShowGuide] = useState(false);
     const [copiedText, setCopiedText] = useState<string | null>(null);
@@ -619,32 +617,6 @@ export default function ClusterManager() {
                                     }}
                                 />
                             </div>
-
-                            {/* Discord Bridge Settings Toggle */}
-                            <button
-                                onClick={() => setExpandedDiscord(expandedDiscord === cluster.id ? null : cluster.id)}
-                                className="w-full mt-4 p-3 flex items-center justify-between text-left hover:bg-white/5 rounded-lg transition-colors border border-slate-700/50"
-                            >
-                                <div className="flex items-center gap-2">
-                                    <MessageCircle className="w-4 h-4 text-violet-400" />
-                                    <span className="text-sm text-slate-300">{t('clusterManager.discordSettings')}</span>
-                                </div>
-                                {expandedDiscord === cluster.id ? (
-                                    <ChevronUp className="w-4 h-4 text-slate-400" />
-                                ) : (
-                                    <ChevronDown className="w-4 h-4 text-slate-400" />
-                                )}
-                            </button>
-
-                            {/* Discord Settings Panel */}
-                            {expandedDiscord === cluster.id && (
-                                <div className="mt-4">
-                                    <DiscordBridgeSettings
-                                        clusterId={cluster.id}
-                                        clusterName={cluster.name}
-                                    />
-                                </div>
-                            )}
                         </div>
                     ))
                 )}

@@ -455,14 +455,8 @@ export default function Dashboard() {
       const srv = servers.find(s => s.id === server_id);
       const serverName = srv ? srv.name : t('dashboard.serverFallbackName', { id: server_id, defaultValue: `Server ${server_id}` });
 
-      import('../stores/crashNotificationStore').then(({ useCrashNotificationStore }) => {
-        useCrashNotificationStore.getState().handleCrashEvent({
-          serverId: server_id,
-          serverName,
-          anomalyType: error_type,
-          details: `${details}\n\n${t('dashboard.suggestionsLabel', 'Suggestions:')}\n${suggestions.map((s: string, i: number) => `${i + 1}. ${s}`).join('\n')}`
-        });
-      });
+      const suggestionList = suggestions.map((s: string, i: number) => `${i + 1}. ${s}`).join('\n');
+      toast.error(`${serverName}: ${error_type}\n${details}\n\n${t('dashboard.suggestionsLabel', 'Suggestions:')}\n${suggestionList}`, { duration: 15000 });
     }
   );
 
@@ -474,14 +468,7 @@ export default function Dashboard() {
       const srv = servers.find(s => s.id === server_id);
       const serverName = srv ? srv.name : t('dashboard.serverFallbackName', { id: server_id, defaultValue: `Server ${server_id}` });
 
-      import('../stores/crashNotificationStore').then(({ useCrashNotificationStore }) => {
-        useCrashNotificationStore.getState().handleCrashEvent({
-          serverId: server_id,
-          serverName,
-          anomalyType: anomaly_type,
-          details
-        });
-      });
+      toast.error(`${serverName}: ${anomaly_type}\n${details}`, { duration: 15000 });
     }
   );
 

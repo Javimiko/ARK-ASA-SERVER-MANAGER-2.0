@@ -1048,11 +1048,6 @@ html[data-theme="arctic-light"] .peer:not(:checked) ~ [class*="after:bg-slate-40
   --game-accent-glow: rgba(6, 182, 212, 0.4);
 }
 
-.theme-ase {
-  --game-accent: #f59e0b;
-  --game-accent-glow: rgba(245, 158, 11, 0.4);
-}
-
 .theme-asa {
   --game-accent: #06b6d4;
   --game-accent-glow: rgba(6, 182, 212, 0.4);
