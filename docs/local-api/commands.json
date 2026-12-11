@@ -1,0 +1,6092 @@
+[
+  {
+    "name": "get_system_info",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<SystemInfo, String>"
+  },
+  {
+    "name": "get_install_system_specs",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<crate::services::system_analyzer::SystemHardwareSpecs, String>"
+  },
+  {
+    "name": "check_app_update",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<AppUpdateInfo, String>"
+  },
+  {
+    "name": "install_app_update",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "select_folder",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "title",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<String>, String>"
+  },
+  {
+    "name": "select_file",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "title",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "extensions",
+        "type": "Option<Vec<String>>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Option<String>, String>"
+  },
+  {
+    "name": "save_file_dialog",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "title",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "defaultName",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "extensions",
+        "type": "Option<Vec<String>>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Option<String>, String>"
+  },
+  {
+    "name": "select_plugin_zip",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<Option<String>, String>"
+  },
+  {
+    "name": "get_setting",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "key",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<String>, String>"
+  },
+  {
+    "name": "set_setting",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "key",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "value",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "run_diagnostics",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<DiagnosticResult, String>"
+  },
+  {
+    "name": "install_steamcmd",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "set_startup_shortcut",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "minimized",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_startup_task_scheduler",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_auto_start_config",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<AutoStartConfig, String>"
+  },
+  {
+    "name": "set_auto_start_config",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "config",
+        "type": "AutoStartConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_server_startup_config",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "delay",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "priority",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_player_counts",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<std::collections::HashMap<i64, i32>, String>"
+  },
+  {
+    "name": "get_app_logs_dir",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "rollback_to_version",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "version",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "uninstall_application",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "validate_steamcmd_path",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_steamcmd_dir",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_all_servers",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<Vec<Server>, String>"
+  },
+  {
+    "name": "update_server_status_in_db",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "status",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_server_by_id",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<Server>, String>"
+  },
+  {
+    "name": "sync_server_from_ini",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<Server>, String>"
+  },
+  {
+    "name": "get_server_version",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_latest_server_version",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "install_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "sessionName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "mapName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "gamePort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "queryPort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "rconPort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "pveMode",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "crossplay",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "maxPlayers",
+        "type": "i32",
+        "optional": false
+      },
+      {
+        "name": "adminPassword",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "serverPassword",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Server, String>"
+  },
+  {
+    "name": "start_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "updateOnStart",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "start_server_no_mods",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "start_servers_staggered",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "delaySeconds",
+        "type": "Option<u64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "restart_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "wipeDinos",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "deleteFiles",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "check_server_has_saves",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerSaveInfo, String>"
+  },
+  {
+    "name": "update_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "update_server_settings",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "maxPlayers",
+        "type": "Option<i32>",
+        "optional": true
+      },
+      {
+        "name": "serverPassword",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "adminPassword",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "mapName",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "sessionName",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "gamePort",
+        "type": "Option<u16>",
+        "optional": true
+      },
+      {
+        "name": "queryPort",
+        "type": "Option<u16>",
+        "optional": true
+      },
+      {
+        "name": "rconPort",
+        "type": "Option<u16>",
+        "optional": true
+      },
+      {
+        "name": "ipAddress",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "customArgs",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "battleye",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "clone_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Server, String>"
+  },
+  {
+    "name": "transfer_settings",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "extract_save_data",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "check_server_reachability",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "port",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "protocol",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_server_logs",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<crate::services::process_manager::ServerLogEvent>, String>"
+  },
+  {
+    "name": "import_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "overrides",
+        "type": "Option<ImportPreview>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Server, String>"
+  },
+  {
+    "name": "preview_import_settings",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ImportPreview, String>"
+  },
+  {
+    "name": "show_server_console",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_automation",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "toggleType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "// \"autoStart\" or \"autoStop\"\r\n    enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "debug_database_check",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "repair_steamcmd",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "clear_steamcmd_cache",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "cancel_installation",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "deleteFiles",
+        "type": "Option<bool>",
+        "optional": true
+      },
+      {
+        "name": "clearCache",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_steamcmd_health",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<crate::services::steamcmd::SteamCmdHealth, String>"
+  },
+  {
+    "name": "check_port_conflicts",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ConflictCheckResult, String>"
+  },
+  {
+    "name": "get_server_visibility_status",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerVisibilityReport, String>"
+  },
+  {
+    "name": "move_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "newInstallPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "isAse",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "clear_mod_cache",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "diagnose_mod_loading",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<serde_json::Value, String>"
+  },
+  {
+    "name": "diagnose_server_crash",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<serde_json::Value, String>"
+  },
+  {
+    "name": "repair_and_recover_server",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "options",
+        "type": "Option<ServerRepairOptions>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "set_auto_update",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_update_on_start",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_server_update_settings",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<serde_json::Value, String>"
+  },
+  {
+    "name": "get_all_servers_update_settings",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<std::collections::HashMap<i64, serde_json::Value>, String>"
+  },
+  {
+    "name": "get_official_maps",
+    "module": "commands::server",
+    "args": [],
+    "returns": "Result<Vec<crate::services::official_maps::OfficialMapRecord>, String>"
+  },
+  {
+    "name": "sync_official_maps",
+    "module": "commands::server",
+    "args": [
+      {
+        "name": "force",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<crate::services::official_maps::OfficialMapSyncResult, String>"
+  },
+  {
+    "name": "import_non_dedicated_save",
+    "module": "commands::import",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "sourcePath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "importType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "// \"file\" or \"folder",
+        "type": "// \"file\" or \"folder\"",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "search_mods",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "query",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "ServerType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "categoryId",
+        "type": "Option<i32>",
+        "optional": true
+      },
+      {
+        "name": "sortField",
+        "type": "Option<i32>",
+        "optional": true
+      },
+      {
+        "name": "sortOrder",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "Option<i32>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<ModInfo>, String>"
+  },
+  {
+    "name": "get_mod_description",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "modId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "install_mod",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modInfo",
+        "type": "ModInfo",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "uninstall_mod",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_installed_mods",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ModInfo>, String>"
+  },
+  {
+    "name": "update_mod_order",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_mod",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_all_mods",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "verify_mod_integrity",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ModIntegrityResult>, String>"
+  },
+  {
+    "name": "validate_mod_ids",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "modIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ModValidationResult>, String>"
+  },
+  {
+    "name": "generate_mod_config",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ModConfigPreview, String>"
+  },
+  {
+    "name": "apply_mods_to_server",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ModConfigPreview, String>"
+  },
+  {
+    "name": "get_mod_install_instructions",
+    "module": "commands::mods",
+    "args": [],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "hardcore_retry_mods",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "copy_mods_to_server",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "verify_curseforge_key",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "apiKey",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_mod_categories",
+    "module": "commands::mods",
+    "args": [],
+    "returns": "Result<Vec<mod_scraper::CurseForgeCategory>, String>"
+  },
+  {
+    "name": "get_mod_screenshots",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "modId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "check_mod_conflicts",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ModConflict>, String>"
+  },
+  {
+    "name": "export_modpack",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modpackName",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "import_modpack",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modpackJson",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ModpackImportResult, String>"
+  },
+  {
+    "name": "sync_banlist",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "url",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<BanlistSyncResult, String>"
+  },
+  {
+    "name": "check_server_mod_updates",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerModUpdateReport, String>"
+  },
+  {
+    "name": "push_mod_updates",
+    "module": "commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "modIds",
+        "type": "Vec<String>",
+        "optional": false
+      },
+      {
+        "name": "restartServer",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "warningMinutes",
+        "type": "Option<u32>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<PushModUpdatesResult, String>"
+  },
+  {
+    "name": "read_config",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "configType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "save_config",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "configType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "content",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "overwrite",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "load_server_config",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerConfig, String>"
+  },
+  {
+    "name": "backup_config",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "configType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "restore_config",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "configType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "backupFilename",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "list_config_backups",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "configType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "get_map_profiles",
+    "module": "commands::config",
+    "args": [],
+    "returns": "Result<Vec<MapProfile>, String>"
+  },
+  {
+    "name": "get_map_profile",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "mapId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<MapProfile>, String>"
+  },
+  {
+    "name": "preview_game_user_settings",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "config",
+        "type": "ServerConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "preview_game_ini",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "config",
+        "type": "ServerConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "generate_startup_command",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "config",
+        "type": "ServerConfig",
+        "optional": false
+      },
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "apply_map_profile_to_config",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "config",
+        "type": "ServerConfig",
+        "optional": false
+      },
+      {
+        "name": "mapId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerConfig, String>"
+  },
+  {
+    "name": "write_server_configs",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "config",
+        "type": "ServerConfig",
+        "optional": false
+      },
+      {
+        "name": "backup",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "backup_all_configs",
+    "module": "commands::config",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_default_config",
+    "module": "commands::config",
+    "args": [],
+    "returns": "Result<ServerConfig, String>"
+  },
+  {
+    "name": "create_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "clusterPath",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "clusterIdString",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "autoLinkExisting",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Cluster, String>"
+  },
+  {
+    "name": "scan_existing_clusters",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "searchRoot",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<DiscoveredClusterFolder>, String>"
+  },
+  {
+    "name": "update_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "name",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "newPath",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "clusterIdString",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "moveData",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_clusters",
+    "module": "commands::cluster",
+    "args": [],
+    "returns": "Result<Vec<Cluster>, String>"
+  },
+  {
+    "name": "delete_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "add_server_to_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "remove_server_from_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "validate_cluster_path",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<PathValidation, String>"
+  },
+  {
+    "name": "get_cluster_status",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ClusterStatus, String>"
+  },
+  {
+    "name": "start_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "delaySeconds",
+        "type": "Option<u64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "restart_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "delaySeconds",
+        "type": "Option<u64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_cluster_cross_chat",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_cluster_cross_chat_status",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_cluster_cross_chat_config",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ClusterCrossChatConfig, String>"
+  },
+  {
+    "name": "save_cluster_cross_chat_config",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "config",
+        "type": "ClusterCrossChatConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "apply_lacc_mod_to_cluster",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i32, String>"
+  },
+  {
+    "name": "install_crosschat_ascended_plugin",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "config",
+        "type": "ClusterCrossChatConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i32, String>"
+  },
+  {
+    "name": "test_mysql_connection",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "host",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "port",
+        "type": "u16",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "validate_cluster_configuration",
+    "module": "commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ClusterValidationResult, String>"
+  },
+  {
+    "name": "rcon_connect",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "address",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "port",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "password",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_disconnect",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_send_command",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "command",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_get_players",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<RconPlayer>, String>"
+  },
+  {
+    "name": "rcon_broadcast",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "message",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_kick_player",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "reason",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_ban_player",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_unban_player",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_save_world",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_destroy_wild_dinos",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_set_time",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "hour",
+        "type": "u8",
+        "optional": false
+      },
+      {
+        "name": "minute",
+        "type": "u8",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_message_player",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "message",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<RconResponse, String>"
+  },
+  {
+    "name": "rcon_is_connected",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "start_log_stream",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_log_stream",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "rcon_execute_cluster_command",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "command",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<std::collections::HashMap<i64, RconResponse>, String>"
+  },
+  {
+    "name": "rcon_validate_save",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<SaveValidationInfo, String>"
+  },
+  {
+    "name": "rcon_resolve_player_ids",
+    "module": "commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "platformIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<std::collections::HashMap<String, u64>, String>"
+  },
+  {
+    "name": "get_cluster_servers_health",
+    "module": "commands::discord_panel",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ServerHealthInfo>, String>"
+  },
+  {
+    "name": "get_active_players",
+    "module": "commands::discord_panel",
+    "args": [
+      {
+        "name": "ClusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<PlayerInfoForPanel>, String>"
+  },
+  {
+    "name": "get_discord_bridge_status",
+    "module": "commands::discord_panel",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<crate::services::discord_bridge::DiscordBridgeStatus, String>"
+  },
+  {
+    "name": "get_server_health",
+    "module": "services::guardian",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<ServerHealth>, String>"
+  },
+  {
+    "name": "get_all_server_health",
+    "module": "services::guardian",
+    "args": [],
+    "returns": "Result<Vec<ServerHealth>, String>"
+  },
+  {
+    "name": "set_auto_restart",
+    "module": "services::guardian",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_crash_log",
+    "module": "services::guardian",
+    "args": [],
+    "returns": "Result<Vec<CrashEvent>, String>"
+  },
+  {
+    "name": "register_server_pid",
+    "module": "services::guardian",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "pid",
+        "type": "u32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_player_stats",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<PlayerStats, String>"
+  },
+  {
+    "name": "get_all_players",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "limit",
+        "type": "Option<i32>",
+        "optional": true
+      },
+      {
+        "name": "offset",
+        "type": "Option<i32>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<PlayerStats>, String>"
+  },
+  {
+    "name": "get_player_sessions",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "limit",
+        "type": "Option<i32>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<PlayerSession>, String>"
+  },
+  {
+    "name": "update_player_notes",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "notes",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_player_whitelist",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "whitelisted",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_player_ban",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "banned",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "record_player_session",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "session",
+        "type": "PlayerSession",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "search_players",
+    "module": "commands::player",
+    "args": [
+      {
+        "name": "query",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<PlayerStats>, String>"
+  },
+  {
+    "name": "check_plugin_status",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "pluginName",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "check_asa_api_installed",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "install_asa_api",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_plugin_directory",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "import_plugin_archive",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "archivePath",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<PluginInfo, String>"
+  },
+  {
+    "name": "scan_plugins",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<PluginScanResult, String>"
+  },
+  {
+    "name": "uninstall_plugin",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "pluginId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_plugin",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "folderName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_all_plugins_enabled",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "open_plugin_folder",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "create_default_plugin",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<PluginInfo, String>"
+  },
+  {
+    "name": "toggle_api_loader",
+    "module": "commands::plugin",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_translator_config",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<TranslatorConfig, String>"
+  },
+  {
+    "name": "save_translator_config",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "config",
+        "type": "TranslatorConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_translator_player_prefs",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<TranslatorPlayerPref>, String>"
+  },
+  {
+    "name": "save_translator_player_pref",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "pref",
+        "type": "TranslatorPlayerPref",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_translator_player_pref",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_translator_stats",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<TranslatorStats, String>"
+  },
+  {
+    "name": "reset_translator_stats",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "install_translator_plugin",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "uninstall_translator_plugin",
+    "module": "commands::chat_translator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverType",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "read_directory",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<FileEntry>, String>"
+  },
+  {
+    "name": "read_file_content",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "write_file_content",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "content",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_parent_directory",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_disks",
+    "module": "commands::file_manager",
+    "args": [],
+    "returns": "Result<Vec<DiskEntry>, String>"
+  },
+  {
+    "name": "create_directory",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "rename_item",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "oldPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "newPath",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_item",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "open_in_explorer",
+    "module": "commands::file_manager",
+    "args": [
+      {
+        "name": "path",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_all_servers_firewall_status",
+    "module": "commands::firewall",
+    "args": [],
+    "returns": "Result<Vec<ServerFirewallStatus>, String>"
+  },
+  {
+    "name": "get_firewall_status",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerFirewallStatus, String>"
+  },
+  {
+    "name": "create_firewall_rules",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "remove_firewall_rules",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "create_all_firewall_rules",
+    "module": "commands::firewall",
+    "args": [],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "get_all_ase_servers_firewall_status",
+    "module": "commands::firewall",
+    "args": [],
+    "returns": "Result<Vec<ServerFirewallStatus>, String>"
+  },
+  {
+    "name": "get_ase_firewall_status",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerFirewallStatus, String>"
+  },
+  {
+    "name": "create_ase_firewall_rules",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "remove_ase_firewall_rules",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "create_all_ase_firewall_rules",
+    "module": "commands::firewall",
+    "args": [],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "configure_ase_firewall",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ConfigureFirewallResult, String>"
+  },
+  {
+    "name": "configure_firewall",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ConfigureFirewallResult, String>"
+  },
+  {
+    "name": "check_manual_port_status",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "port",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "protocol",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "create_manual_firewall_rule",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "port",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "protocol",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "description",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "remove_manual_firewall_rule",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "port",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "protocol",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "description",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "create_manual_firewall_rules",
+    "module": "commands::firewall",
+    "args": [
+      {
+        "name": "ports",
+        "type": "Vec<ManualPortConfig>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<FirewallOperationResult, String>"
+  },
+  {
+    "name": "optimize_memory",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_process_priority",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "High",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_eco_mode",
+    "module": "commands::system",
+    "args": [
+      {
+        "name": "enable",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "request_admin_privileges",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_platform_info",
+    "module": "commands::system",
+    "args": [],
+    "returns": "Result<PlatformInfoResponse, String>"
+  },
+  {
+    "name": "get_cpu_topology",
+    "module": "commands::hardware",
+    "args": [],
+    "returns": "Result<CpuTopology, String>"
+  },
+  {
+    "name": "get_hardware_allocation",
+    "module": "commands::hardware",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<HardwareAllocation, String>"
+  },
+  {
+    "name": "save_hardware_allocation",
+    "module": "commands::hardware",
+    "args": [
+      {
+        "name": "allocation",
+        "type": "HardwareAllocation",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_anti_cheat_config",
+    "module": "commands::anti_cheat",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AntiCheatConfig, String>"
+  },
+  {
+    "name": "save_anti_cheat_config",
+    "module": "commands::anti_cheat",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "config",
+        "type": "AntiCheatConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_anti_cheat_logs",
+    "module": "commands::anti_cheat",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "limit",
+        "type": "i32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ViolationEvent>, String>"
+  },
+  {
+    "name": "enable_cross_chat",
+    "module": "commands::cross_chat",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "servers",
+        "type": "Vec<CrossChatServer>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "disable_cross_chat",
+    "module": "commands::cross_chat",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "is_cross_chat_enabled",
+    "module": "commands::cross_chat",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_event_profiles",
+    "module": "commands::advanced_config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<EventProfile>, String>"
+  },
+  {
+    "name": "save_event_profile",
+    "module": "commands::advanced_config",
+    "args": [
+      {
+        "name": "profile",
+        "type": "EventProfile",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i64, String>"
+  },
+  {
+    "name": "activate_event_profile",
+    "module": "commands::advanced_config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "profileId",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_transfer_policy",
+    "module": "commands::advanced_config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<crate::services::advanced_config::TransferPolicy>, String>"
+  },
+  {
+    "name": "save_transfer_policy",
+    "module": "commands::advanced_config",
+    "args": [
+      {
+        "name": "policy",
+        "type": "crate::services::advanced_config::TransferPolicy",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i64, String>"
+  },
+  {
+    "name": "check_is_admin",
+    "module": "utils::admin_check",
+    "args": [],
+    "returns": "bool"
+  },
+  {
+    "name": "save_discord_bridge_config",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "config",
+        "type": "DiscordBridgeConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_discord_bridge_config",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<DiscordBridgeConfig>, String>"
+  },
+  {
+    "name": "start_discord_bridge",
+    "module": "commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_discord_bridge",
+    "module": "commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "test_discord_bridge_connection",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "botToken",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "channelId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "generate_bot_invite_url",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "botToken",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_discord_player_links",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<DiscordPlayerLink>, String>"
+  },
+  {
+    "name": "unlink_discord_player",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "discordUserId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "send_discord_status_update",
+    "module": "commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_discord_rate_limit_config",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<(i32, i32)>, String>"
+  },
+  {
+    "name": "set_discord_rate_limit_config",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "maxMessagesPerWindow",
+        "type": "i32",
+        "optional": false
+      },
+      {
+        "name": "windowSeconds",
+        "type": "i32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_discord_audit_logs",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "limit",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<DiscordAuditLogEntry>, String>"
+  },
+  {
+    "name": "clear_discord_audit_logs",
+    "module": "commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_discord_diagnostics",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<DiscordDiagnosticsInfo, String>"
+  },
+  {
+    "name": "trigger_discord_setup",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "guildId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<serde_json::Value, String>"
+  },
+  {
+    "name": "refresh_discord_dashboard",
+    "module": "commands::discord",
+    "args": [
+      {
+        "name": "ClusterId",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "ai_chat",
+    "module": "commands::ai",
+    "args": [
+      {
+        "name": "messages",
+        "type": "Vec<AiMessage>",
+        "optional": false
+      },
+      {
+        "name": "model",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AiResponse, String>"
+  },
+  {
+    "name": "ai_chat_stream",
+    "module": "commands::ai",
+    "args": [
+      {
+        "name": "messages",
+        "type": "Vec<AiMessage>",
+        "optional": false
+      },
+      {
+        "name": "model",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "lmstudio_list_models",
+    "module": "commands::ai",
+    "args": [
+      {
+        "name": "baseUrl",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "get_tribe_logs",
+    "module": "commands::tribe_log",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "limit",
+        "type": "Option<usize>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<TribeLogResult, String>"
+  },
+  {
+    "name": "discover_upnp_gateway",
+    "module": "commands::upnp",
+    "args": [],
+    "returns": "Result<UPnPGatewayInfo, String>"
+  },
+  {
+    "name": "forward_server_ports",
+    "module": "commands::upnp",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "leaseDuration",
+        "type": "Option<u32>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<UPnPForwardResult, String>"
+  },
+  {
+    "name": "remove_server_port_forwards",
+    "module": "commands::upnp",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<PortMappingResult>, String>"
+  },
+  {
+    "name": "get_support_tickets",
+    "module": "commands::community",
+    "args": [
+      {
+        "name": "statusFilter",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<SupportTicket>, String>"
+  },
+  {
+    "name": "update_ticket_status",
+    "module": "commands::community",
+    "args": [
+      {
+        "name": "ticketId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "status",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "adminNotes",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_discord_users",
+    "module": "commands::community",
+    "args": [],
+    "returns": "Result<Vec<DiscordUser>, String>"
+  },
+  {
+    "name": "add_player_points",
+    "module": "commands::community",
+    "args": [
+      {
+        "name": "steamId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "points",
+        "type": "i32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<PointsUpdateResult, String>"
+  },
+  {
+    "name": "create_backup",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "backupType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "options",
+        "type": "Option<BackupOptions>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Backup, String>"
+  },
+  {
+    "name": "get_backups",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<Backup>, String>"
+  },
+  {
+    "name": "restore_backup",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "options",
+        "type": "Option<RestoreOptions>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_backup",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "verify_backup",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_backup_contents",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "cleanup_old_backups",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "get_backup_policy",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<BackupPolicy, String>"
+  },
+  {
+    "name": "save_backup_policy",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "policy",
+        "type": "BackupPolicy",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "update_backup_label",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "label",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "update_backup_notes",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "notes",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_backup_protection",
+    "module": "commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "isProtected",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_watchdog_config",
+    "module": "commands::watchdog",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<WatchdogConfig, String>"
+  },
+  {
+    "name": "set_watchdog_config",
+    "module": "commands::watchdog",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "config",
+        "type": "WatchdogConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_scheduled_tasks",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ScheduledTask>, String>"
+  },
+  {
+    "name": "create_scheduled_task",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "request",
+        "type": "CreateTaskRequest",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ScheduledTask, String>"
+  },
+  {
+    "name": "toggle_scheduled_task",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "taskId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_scheduled_task",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "taskId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "update_task_last_run",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "taskId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_scheduler_settings",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<SchedulerSettings, String>"
+  },
+  {
+    "name": "save_scheduler_settings",
+    "module": "commands::scheduler",
+    "args": [
+      {
+        "name": "settings",
+        "type": "SchedulerSettings",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_routines",
+    "module": "commands::routines",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<Routine>, String>"
+  },
+  {
+    "name": "save_routine",
+    "module": "commands::routines",
+    "args": [
+      {
+        "name": "routine",
+        "type": "Routine",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i64, String>"
+  },
+  {
+    "name": "delete_routine",
+    "module": "commands::routines",
+    "args": [
+      {
+        "name": "id",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "set_routine_enabled",
+    "module": "commands::routines",
+    "args": [
+      {
+        "name": "id",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "run_routine_now",
+    "module": "commands::routines",
+    "args": [
+      {
+        "name": "id",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "cancel_routine",
+    "module": "commands::routines",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_running_routines",
+    "module": "commands::routines",
+    "args": [],
+    "returns": "Result<Vec<RunningRoutine>, String>"
+  },
+  {
+    "name": "get_ase_servers",
+    "module": "ase::commands::server",
+    "args": [],
+    "returns": "Result<Vec<AseServer>, String>"
+  },
+  {
+    "name": "get_ase_server_by_id",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseServer, String>"
+  },
+  {
+    "name": "create_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "mapName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "gamePort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "queryPort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "rconPort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "adminPassword",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "sessionName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "branch",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i64, String>"
+  },
+  {
+    "name": "delete_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "deleteFiles",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "update_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "updates",
+        "type": "serde_json::Value",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "install_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "mapName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "gamePort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "queryPort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "rconPort",
+        "type": "u16",
+        "optional": false
+      },
+      {
+        "name": "adminPassword",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "sessionName",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "branch",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<i64, String>"
+  },
+  {
+    "name": "update_ase_server_install",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "start_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_server_status",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_ase_launch_arguments",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<String>, String>"
+  },
+  {
+    "name": "reset_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "options",
+        "type": "ResetOptions",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "restart_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "wipeDinos",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "import_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "overrides",
+        "type": "Option<crate::commands::server::ImportPreview>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<AseServer, String>"
+  },
+  {
+    "name": "clone_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseServer, String>"
+  },
+  {
+    "name": "transfer_ase_settings",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "extract_ase_save_data",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "validate_ase_install_path",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "installPath",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "run_ase_preflight_check",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AsePreflightReport, String>"
+  },
+  {
+    "name": "diagnose_ase_server_visibility",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseVisibilityReport, String>"
+  },
+  {
+    "name": "join_ase_server",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_server_version",
+    "module": "ase::commands::server",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_latest_ase_server_version",
+    "module": "ase::commands::server",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "import_ase_save",
+    "module": "ase::commands::import",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "sourcePath",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "importType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "// \"file\" or \"folder",
+        "type": "// \"file\" or \"folder\"",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "search_ase_workshop",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "query",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<WorkshopSearchResult>, String>"
+  },
+  {
+    "name": "get_ase_workshop_details",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "workshopIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<WorkshopSearchResult>, String>"
+  },
+  {
+    "name": "download_ase_workshop_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "modName",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseInstalledMod, String>"
+  },
+  {
+    "name": "remove_ase_workshop_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_installed_ase_mods",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<AseInstalledMod>, String>"
+  },
+  {
+    "name": "update_ase_mod_order",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_ase_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "force_download_ase_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseInstalledMod, String>"
+  },
+  {
+    "name": "force_reinstall_ase_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseInstalledMod, String>"
+  },
+  {
+    "name": "validate_ase_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ModValidationReport, String>"
+  },
+  {
+    "name": "repair_ase_mod",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ModValidationReport, String>"
+  },
+  {
+    "name": "clear_ase_workshop_cache",
+    "module": "ase::commands::mods",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_ase_workshop_details_batch",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "workshopIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<WorkshopSearchResult>, String>"
+  },
+  {
+    "name": "batch_download_ase_mods",
+    "module": "ase::commands::mods",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "workshopIds",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<Result<AseInstalledMod, String>>, String>"
+  },
+  {
+    "name": "read_ase_config",
+    "module": "ase::commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseGameConfig, String>"
+  },
+  {
+    "name": "write_ase_config",
+    "module": "ase::commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "config",
+        "type": "serde_json::Value",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "validate_ase_config",
+    "module": "ase::commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ValidationResult, String>"
+  },
+  {
+    "name": "sync_ase_server_from_ini",
+    "module": "ase::commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_config_diagnostics",
+    "module": "ase::commands::config",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseDiagnostics, String>"
+  },
+  {
+    "name": "diagnose_spawn_issues",
+    "module": "services::mod_validator",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<SpawnDiagnosticResult, String>"
+  },
+  {
+    "name": "read_ase_ini",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "filename",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<IniData, String>"
+  },
+  {
+    "name": "write_ase_ini",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "filename",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "data",
+        "type": "IniData",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "read_ase_ini_raw",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "filename",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "write_ase_ini_raw",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "filename",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "content",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "create_ase_config_backup",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "list_ase_config_backups",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ConfigBackupInfo>, String>"
+  },
+  {
+    "name": "restore_ase_config_backup",
+    "module": "ase::commands::config_advanced",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "filename",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "create_ase_backup",
+    "module": "ase::commands::backup",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseBackup, String>"
+  },
+  {
+    "name": "list_ase_backups",
+    "module": "ase::commands::backup",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<AseBackup>, String>"
+  },
+  {
+    "name": "restore_ase_backup",
+    "module": "ase::commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_ase_backup",
+    "module": "ase::commands::backup",
+    "args": [
+      {
+        "name": "backupId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "create_ase_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "name",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "clusterDir",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Cluster, String>"
+  },
+  {
+    "name": "get_ase_clusters",
+    "module": "ase::commands::cluster",
+    "args": [],
+    "returns": "Result<Vec<Cluster>, String>"
+  },
+  {
+    "name": "update_ase_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "name",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "newPath",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "moveData",
+        "type": "Option<bool>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_ase_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "add_ase_server_to_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "remove_ase_server_from_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_cluster_status",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ClusterStatus, String>"
+  },
+  {
+    "name": "start_ase_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_ase_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "restart_ase_cluster",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "toggle_ase_cluster_cross_chat",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_cluster_cross_chat_status",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "validate_ase_cluster_configuration",
+    "module": "ase::commands::cluster",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ClusterValidationResult, String>"
+  },
+  {
+    "name": "connect_ase_rcon",
+    "module": "ase::commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "send_ase_rcon",
+    "module": "ase::commands::rcon",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "command",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "get_ase_scheduled_tasks",
+    "module": "ase::commands::scheduler",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<AseScheduledTask>, String>"
+  },
+  {
+    "name": "create_ase_scheduled_task",
+    "module": "ase::commands::scheduler",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "taskType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "cronExpr",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "command",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "message",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "preWarningMinutes",
+        "type": "i32",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i64, String>"
+  },
+  {
+    "name": "toggle_ase_scheduled_task",
+    "module": "ase::commands::scheduler",
+    "args": [
+      {
+        "name": "taskId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "delete_ase_scheduled_task",
+    "module": "ase::commands::scheduler",
+    "args": [
+      {
+        "name": "taskId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_scheduler_settings",
+    "module": "ase::commands::scheduler",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseSchedulerSettings, String>"
+  },
+  {
+    "name": "save_ase_scheduler_settings",
+    "module": "ase::commands::scheduler",
+    "args": [
+      {
+        "name": "settings",
+        "type": "AseSchedulerSettings",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "save_ase_discord_config",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "webhookUrl",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "alertsConfig",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_discord_config",
+    "module": "ase::commands::discord",
+    "args": [],
+    "returns": "Result<(String, String), String>"
+  },
+  {
+    "name": "test_ase_discord_webhook",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "webhookUrl",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "save_ase_discord_bridge_config",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "config",
+        "type": "AseDiscordBridgeConfig",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_discord_bridge_config",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<AseDiscordBridgeConfig>, String>"
+  },
+  {
+    "name": "start_ase_discord_bridge",
+    "module": "ase::commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "stop_ase_discord_bridge",
+    "module": "ase::commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "test_ase_discord_bridge_connection",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "botToken",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "channelId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "send_ase_discord_status_update",
+    "module": "ase::commands::discord",
+    "args": [],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_discord_rate_limit_config",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<(i32, i32)>, String>"
+  },
+  {
+    "name": "set_ase_discord_rate_limit_config",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "clusterId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "maxMessagesPerWindow",
+        "type": "i32",
+        "optional": false
+      },
+      {
+        "name": "windowSeconds",
+        "type": "i32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "generate_ase_bot_invite_url",
+    "module": "ase::commands::discord",
+    "args": [
+      {
+        "name": "botToken",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "list_ase_profiles",
+    "module": "ase::commands::profile_sync",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<AseProfileInfo>, String>"
+  },
+  {
+    "name": "copy_ase_profiles",
+    "module": "ase::commands::profile_sync",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "fileNames",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "sync_ase_lists",
+    "module": "ase::commands::profile_sync",
+    "args": [
+      {
+        "name": "sourceServerId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "targetServerIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "syncWhitelist",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "syncAdmins",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "syncBans",
+        "type": "bool",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "get_ase_players",
+    "module": "ase::commands::players",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AsePlayerLists, String>"
+  },
+  {
+    "name": "save_ase_players",
+    "module": "ase::commands::players",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "admins",
+        "type": "Vec<AsePlayer>",
+        "optional": false
+      },
+      {
+        "name": "whitelist",
+        "type": "Vec<AsePlayer>",
+        "optional": false
+      },
+      {
+        "name": "exclusive",
+        "type": "Vec<AsePlayer>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "check_ase_api_installed",
+    "module": "ase::commands::tools",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "get_installed_ase_plugins",
+    "module": "ase::commands::tools",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<AsePluginInfo>, String>"
+  },
+  {
+    "name": "get_ase_tribe_logs",
+    "module": "ase::commands::tools",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "limit",
+        "type": "Option<usize>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<AseTribeLogResult, String>"
+  },
+  {
+    "name": "discover_ase_upnp_gateway",
+    "module": "ase::commands::tools",
+    "args": [],
+    "returns": "Result<AseUPnPGatewayInfo, String>"
+  },
+  {
+    "name": "forward_ase_server_ports",
+    "module": "ase::commands::tools",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "leaseDuration",
+        "type": "Option<u32>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<AseUPnPForwardResult, String>"
+  },
+  {
+    "name": "remove_ase_server_port_forwards",
+    "module": "ase::commands::tools",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<AsePortMappingResult>, String>"
+  },
+  {
+    "name": "get_local_ip",
+    "module": "ase::commands::tools",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "generate_diagnostics_report",
+    "module": "ase::commands::tools",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<AseDiagnosticsReport, String>"
+  },
+  {
+    "name": "local_api_reply",
+    "module": "services::local_api",
+    "args": [
+      {
+        "name": "id",
+        "type": "u64",
+        "optional": false
+      },
+      {
+        "name": "ok",
+        "type": "bool",
+        "optional": false
+      },
+      {
+        "name": "value",
+        "type": "Value",
+        "optional": false
+      }
+    ],
+    "returns": "()"
+  },
+  {
+    "name": "plugin:server-org|create_folder",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "request",
+        "type": "ServerFolderRequest",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerFolder, String>"
+  },
+  {
+    "name": "plugin:server-org|get_all_folders",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<Vec<ServerFolder>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_folder_hierarchy",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "folderId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerFolder, String>"
+  },
+  {
+    "name": "plugin:server-org|update_folder",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "folderId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "name",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "description",
+        "type": "Option<Option<String>>",
+        "optional": true
+      },
+      {
+        "name": "color",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "icon",
+        "type": "Option<Option<String>>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|delete_folder",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "folderId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|add_server_to_folder",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "folderId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|remove_server_from_folder",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "folderId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|get_server_folders",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<ServerFolder>, String>"
+  },
+  {
+    "name": "plugin:server-org|archive_server",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "reason",
+        "type": "Option<String>",
+        "optional": true
+      },
+      {
+        "name": "notes",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<ServerArchive, String>"
+  },
+  {
+    "name": "plugin:server-org|restore_server",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|is_server_archived",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<bool, String>"
+  },
+  {
+    "name": "plugin:server-org|get_archived_servers",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<Vec<ServerArchive>, String>"
+  },
+  {
+    "name": "plugin:server-org|update_server_customization",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "request",
+        "type": "CustomizationRequest",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerCustomization, String>"
+  },
+  {
+    "name": "plugin:server-org|get_server_customization",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<ServerCustomization>, String>"
+  },
+  {
+    "name": "plugin:server-org|create_dashboard_layout",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "userId",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "request",
+        "type": "DashboardLayoutRequest",
+        "optional": false
+      }
+    ],
+    "returns": "Result<DashboardLayout, String>"
+  },
+  {
+    "name": "plugin:server-org|get_user_layouts",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "userId",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<DashboardLayout>, String>"
+  },
+  {
+    "name": "plugin:server-org|delete_layout",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "layoutId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|create_server_group",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "request",
+        "type": "ServerGroupRequest",
+        "optional": false
+      }
+    ],
+    "returns": "Result<ServerGroup, String>"
+  },
+  {
+    "name": "plugin:server-org|get_all_server_groups",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<Vec<ServerGroup>, String>"
+  },
+  {
+    "name": "plugin:server-org|log_server_activity",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "activityType",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "playerCount",
+        "type": "Option<i32>",
+        "optional": true
+      },
+      {
+        "name": "uptimeSeconds",
+        "type": "Option<i32>",
+        "optional": true
+      },
+      {
+        "name": "cpuUsage",
+        "type": "Option<f64>",
+        "optional": true
+      },
+      {
+        "name": "ramUsage",
+        "type": "Option<f64>",
+        "optional": true
+      },
+      {
+        "name": "description",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|get_server_activity_stats",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Option<ServerActivityStats>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_dashboard_statistics",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<DashboardStatistics, String>"
+  },
+  {
+    "name": "plugin:server-org|bulk_move_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "targetFolderId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|bulk_archive_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "reason",
+        "type": "Option<String>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|bulk_tag_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "tags",
+        "type": "Vec<String>",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|bulk_color_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "color",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|search_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "query",
+        "type": "String",
+        "optional": false
+      },
+      {
+        "name": "Filters",
+        "type": "Option<serde_json::Value>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_servers_by_status",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "status",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_servers_by_map",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "mapName",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_servers_by_group",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "groupId",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_servers_by_tag",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "tag",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_active_servers",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_inactive_servers",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<Vec<serde_json::Value>, String>"
+  },
+  {
+    "name": "plugin:server-org|get_organization_snapshot",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<ServerOrganizationSnapshot, String>"
+  },
+  {
+    "name": "plugin:server-org|export_server_organization",
+    "module": "commands::server_organization",
+    "args": [],
+    "returns": "Result<String, String>"
+  },
+  {
+    "name": "plugin:server-org|import_server_organization",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "data",
+        "type": "String",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|reorder_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverIds",
+        "type": "Vec<i64>",
+        "optional": false
+      },
+      {
+        "name": "FolderId",
+        "type": "Option<i64>",
+        "optional": true
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|assign_server_priority",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "priority",
+        "type": "i32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<(), String>"
+  },
+  {
+    "name": "plugin:server-org|auto_archive_inactive_servers",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "inactiveDays",
+        "type": "i32",
+        "optional": false
+      }
+    ],
+    "returns": "Result<i32, String>"
+  },
+  {
+    "name": "plugin:server-org|get_server_comparison_stats",
+    "module": "commands::server_organization",
+    "args": [
+      {
+        "name": "serverId1",
+        "type": "i64",
+        "optional": false
+      },
+      {
+        "name": "serverId2",
+        "type": "i64",
+        "optional": false
+      }
+    ],
+    "returns": "Result<serde_json::Value, String>"
+  }
+]

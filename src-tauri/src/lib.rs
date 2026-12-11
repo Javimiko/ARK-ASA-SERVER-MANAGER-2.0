@@ -825,6 +825,9 @@ pub fn run(safe_mode: bool) -> tauri::Result<()> {
                 }
             });
 
+            // Local HTTP bridge for external tools (MCP). See services/local_api.rs.
+            services::local_api::start(app.handle().clone());
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -1264,6 +1267,8 @@ pub fn run(safe_mode: bool) -> tauri::Result<()> {
               ase::commands::tools::remove_ase_server_port_forwards,
               ase::commands::tools::get_local_ip,
               ase::commands::tools::generate_diagnostics_report,
+              // Local API bridge (MCP)
+              services::local_api::local_api_reply,
         ])
         .run(tauri::generate_context!())
 }
