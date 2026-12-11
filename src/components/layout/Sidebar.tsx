@@ -47,6 +47,7 @@ export default function Sidebar() {
         { to: '/servers', label: t('sidebar.serverManager', 'Server Manager') },
         { to: '/config', label: t('sidebar.configEditor', 'Config Editor') },
         { to: '/rcon', label: t('sidebar.rconConsole', 'RCON Console') },
+        { to: '/tools/mod-manager', label: t('shell.legacyModManager', 'Mod manager (old)') },
         { to: '/tools/advanced', label: t('sidebar.advanced', 'Boot Launch Parameter') },
         { to: '/hardware', label: t('sidebar.hardware', 'Hardware Allocation') },
         { to: '/tools/plugins', label: t('sidebar.plugins', 'Plugins') },
