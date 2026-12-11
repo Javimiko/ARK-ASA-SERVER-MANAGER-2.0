@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import type { TFunction } from 'i18next';
 
 /** One routine step — mirrors `RoutineStep` in src-tauri/src/services/routines.rs */
 export type RoutineStep =
@@ -127,4 +128,26 @@ export function shiftWeeklyBack(days: number[], time: string, minutes: number): 
 /** "15, 10,5 1" → [15, 10, 5, 1] */
 export function parseMinuteList(text: string): number[] {
     return [...new Set(text.split(/[\s,;]+/).map(Number).filter(n => Number.isFinite(n) && n > 0).map(Math.round))].sort((a, b) => b - a);
+}
+
+const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Every day at 18:00", "Mon, Fri at 03:30", "Manual only"… */
+export function scheduleText(r: Pick<Routine, 'cronExpression' | 'runOnce'>, t: TFunction): string {
+    const s = cronToSchedule(r.cronExpression, r.runOnce);
+    switch (s.kind) {
+        case 'manual': return t('routines.schedule.manualOnly', 'Manual only');
+        case 'cron': return `cron: ${s.expression}`;
+        case 'date': {
+            const [y, m, d] = s.date.split('-');
+            return t('routines.schedule.onDate', { date: `${d}/${m}/${y}`, time: s.time, defaultValue: 'On {{date}} at {{time}} (once)' });
+        }
+        case 'weekly':
+            return s.days.length === 7
+                ? t('routines.schedule.everyDay', { time: s.time, defaultValue: 'Every day at {{time}}' })
+                : t('routines.schedule.onDays', {
+                    days: [1, 2, 3, 4, 5, 6, 0].filter((d) => s.days.includes(d)).map((d) => t(`routines.days.${d}`, DAY_DEFAULTS[d])).join(', '),
+                    time: s.time, defaultValue: '{{days}} at {{time}}',
+                });
+    }
 }

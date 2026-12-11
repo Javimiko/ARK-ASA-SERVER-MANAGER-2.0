@@ -1,4 +1,43 @@
 {
+  "tasksView": {
+    "title": "Tasks",
+    "intro": "Routines of every server. Create and change them in the Tasks tab of each server.",
+    "manage": "Manage",
+    "add": "Add a routine",
+    "none": "No routines.",
+    "routines": "Routines",
+    "empty": "No routines yet. A routine is a list of steps (warn, save, stop, back up, update, start…) that runs on a schedule or when you press Run now. Start from a template: opening hours, nightly maintenance or a weekend event.",
+    "enable": "Enable {{name}}",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "confirmDelete": "Delete the routine {{name}}?",
+    "lastOk": "Last run {{when}}",
+    "lastFailed": "Failed {{when}}: {{error}}",
+    "lastCancelled": "Cancelled {{when}}",
+    "quick": {
+      "title": "Stop or restart with a warning",
+      "hint": "Players get messages counting down, then the world is saved and the server stops or restarts.",
+      "in": "In",
+      "minutes": "{{count}} min",
+      "restart": "Restart",
+      "stop": "Stop",
+      "needsRunning": "The server is not running.",
+      "restartName": "Restart with warning",
+      "stopName": "Stop with warning",
+      "confirmRestart": "Warn the players and restart {{name}} in {{count}} min?",
+      "confirmStop": "Warn the players and stop {{name}} in {{count}} min?",
+      "restartMessage": "The server restarts in {minutes} minute(s). Find a safe place!",
+      "stopMessage": "The server stops in {minutes} minute(s). Find a safe place!"
+    },
+    "legacy": {
+      "title": "Old scheduler",
+      "hint": "These still run, but they are a separate system. Recreate them as routines and delete them here.",
+      "open": "Open the old scheduler",
+      "basic": "Automatic restart every {{count}} h is on.",
+      "advanced": "Daily maintenance at {{time}} is on.",
+      "confirmDelete": "Delete the old task {{name}}?"
+    }
+  },
   "modsView": {
     "title": "Add mods",
     "intro": "Paste mod names, CurseForge IDs or links, one per line. Names are looked up on CurseForge; check each match, pick the servers and add them all at once.",
@@ -193,6 +232,7 @@
     }
   },
   "shell": {
+    "legacyScheduler": "Scheduler (old)",
     "legacyModManager": "Mod manager (old)",
     "nav": {
       "label": "Main",
@@ -11366,6 +11406,9 @@
     "edit": "Edit",
     "enabled": "Enabled",
     "runNow": "Run now",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeStep": "Remove step",
     "empty": "No routines yet. Start from a template (opening hours, maintenance, event) or create one.",
     "runningStep": "Step {{current}}/{{total}}: {{step}}",
     "lastRun": "Last run {{date}}",

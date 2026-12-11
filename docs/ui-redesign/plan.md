@@ -78,6 +78,26 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 - `ModManager` **no se borra todavía**: pasa a `/tools/mod-manager`, en «Más herramientas» como «Gestor de mods (antiguo)». Tiene lo que la versión nueva no cubre: explorar CurseForge por categorías, ficha del mod con capturas, modpacks, detector de conflictos y watchdog. `ModMapHubModal` sigue porque lo usa `ConfigEditor` (fase 9).
 - Verificado: `tsc`, `vite build`, 63 tests y ESLint sin avisos en los archivos nuevos. Probado en el navegador con Tauri simulado: activar, ordenar, quitar (cancelar y aceptar), buscar actualizaciones y actualizar con aviso de 10 min; añadir en masa con coincidencia exacta, parecida, elegida a mano, no encontrada, error de CurseForge, por ID, por enlace y repetida, a tres servidores con mods ya instalados y un fallo. **No se ha probado dentro de Tauri ni contra CurseForge real.**
 
+### Fase 6 hecha (rama `ui-redesign`)
+
+- **Servidor › Tareas** en `/servers/:id/tasks` (`src/pages/ServerTasks.tsx`):
+  - «Parar o reiniciar con aviso»: eliges 1, 5, 10, 15 o 30 min. Guarda una rutina manual del servidor («Parada con aviso» o «Reinicio con aviso»: cuenta atrás, guardar mundo, parar o reiniciar) y la ejecuta. La cuenta atrás va en el backend, así que sigue aunque cierres la ventana, y el MCP la ve.
+  - Arriba, la rutina en marcha, con su paso y «Cancelar».
+  - Lista de rutinas con activar, «Ejecutar ahora», editar y borrar, más «Nueva rutina» y «Desde plantilla».
+  - «Planificador antiguo»: solo aparece si el servidor tiene tareas del sistema antiguo o el reinicio automático activo. Deja activarlas y borrarlas, y enlaza al planificador antiguo para lo demás.
+- **Tareas** en `/tasks` (`src/pages/Tasks.tsx`), la entrada de la barra lateral: las rutinas de todos los servidores, agrupadas, con lo que está en marcha. Crear rutinas se hace en la pestaña de cada servidor.
+- El editor y las plantillas de rutinas siguen en `src/components/scheduler/RoutineDialogs.tsx` (antes `RoutinesPanel.tsx`), con el estilo nuevo. Ahora son un `<dialog>` nativo: el foco entra en el diálogo y Escape lo cierra. Los errores de validación y los del backend salen dentro del diálogo, no en un toast. La lista y la barra de progreso compartidas están en `RoutineList.tsx`.
+- El aviso de cómo terminó cada rutina (terminada, falló o cancelada) sale en cualquier pantalla, desde `useServerSync`. Las rutinas ya tienen traducción al español: antes salían en inglés.
+- **Fuera la cuenta atrás antigua**: borrados `timedShutdownStore`, `TimedShutdownModal` y `ServerTimedShutdownBanner`. Era un temporizador de React que se perdía al cerrar la app. En `ServerManager`, «Timed Shutdown» y el botón de parar llevan a la pestaña Tareas del servidor. «Immediate Stop» sigue igual.
+- `Scheduler` **no se borra todavía**: queda en `/scheduler`, en «Más herramientas» como «Planificador (antiguo)», sin el panel de rutinas. Allí siguen el modo básico y el avanzado, las tareas cron y las recetas.
+- Verificado: `tsc`, `vite build`, 64 tests (nuevo: texto del horario) y ESLint sin avisos en los archivos nuevos y cambiados; `Scheduler` y `ServerManager` tienen los mismos errores de lint que antes. Probado en el navegador con Tauri simulado:
+  - reinicio con aviso de 15 min (rutina guardada y ejecutada) y progreso por evento;
+  - cancelar, activar, borrar con confirmación (cancelar y aceptar) y borrar una tarea antigua;
+  - nueva rutina con validación, fallo del backend y reintento, y plantilla de mantenimiento;
+  - el diálogo cierra con Escape y la página global muestra lo que está en marcha.
+
+  **No se ha probado dentro de Tauri.**
+
 **Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
 
 ## 1. Inventario
@@ -331,7 +351,7 @@ Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el n
 | 3 | Servidor › Resumen | Cabecera con acciones, recursos del proceso, puertos, accesos a carpetas | `start_server`, `stop_server`, `restart_server`, `update_server`, `get_server_health`, `open_in_explorer`, `get_server_visibility_status`, `check_port_conflicts` | Nada todavía: `ServerManager` se queda hasta que sus otras funciones tengan sitio (ver «Fase 3 hecha») |
 | 4 | Servidor › Consola | Log en vivo, RCON, jugadores | `start_log_stream`, `get_server_logs`, `rcon_send_command`, `rcon_get_players`, `rcon_kick_player`, `rcon_ban_player`, `rcon_unban_player`, `rcon_message_player`, `rcon_broadcast` | `LogsConsole` (`RconConsole` se queda, ver «Fase 4 hecha») |
 | 5 | Mods | Búsqueda en masa por nombre → IDs, pegar IDs, añadir a varios servidores, instalados y actualizaciones | `search_mods`, `validate_mod_ids`, `install_mod`, `uninstall_mod`, `toggle_mod`, `update_mod_order`, `apply_mods_to_server`, `check_server_mod_updates`, `push_mod_updates` | Nada todavía: `ModManager` pasa a «Más herramientas» y `ModMapHubModal` lo usa `ConfigEditor` (ver «Fase 5 hecha») |
-| 6 | Tareas | Rutinas como modelo único (sustituye la cuenta atrás), tareas cron existentes | `get_routines`, `save_routine`, `run_routine_now`, `cancel_routine`, `get_running_routines`, `get_scheduled_tasks` (+ crear, activar y borrar) | `Scheduler`, `timedShutdownStore` |
+| 6 | Tareas | Rutinas como modelo único (sustituye la cuenta atrás), tareas cron existentes | `get_routines`, `save_routine`, `run_routine_now`, `cancel_routine`, `get_running_routines`, `get_scheduled_tasks` (+ crear, activar y borrar) | `timedShutdownStore`, `TimedShutdownModal` y `ServerTimedShutdownBanner`. `Scheduler` pasa a «Más herramientas» (ver «Fase 6 hecha») |
 | 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups`, `BackupPolicies` |
 | 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog` |
 | 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | `ConfigEditor` y `components/config/*` que no se reutilicen |

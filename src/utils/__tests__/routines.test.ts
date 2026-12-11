@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { scheduleToCron, cronToSchedule, shiftWeeklyBack, parseMinuteList } from '../routines';
+import type { TFunction } from 'i18next';
+import { scheduleToCron, cronToSchedule, shiftWeeklyBack, parseMinuteList, scheduleText } from '../routines';
 
 describe('routine schedules', () => {
     it('builds weekly cron (0 = Sunday) and reads it back', () => {
@@ -38,5 +39,14 @@ describe('routine schedules', () => {
     it('parses minute lists', () => {
         expect(parseMinuteList('1, 15,5 10;5')).toEqual([15, 10, 5, 1]);
         expect(parseMinuteList('abc, 0, -2')).toEqual([]);
+    });
+
+    it('describes schedules, Monday first', () => {
+        // Fake t: returns the default text with {{vars}} filled in.
+        const t = ((_key: string, opt: string | Record<string, string>) => typeof opt === 'string' ? opt
+            : opt.defaultValue.replace(/\{\{(\w+)\}\}/g, (_m: string, k: string) => opt[k])) as unknown as TFunction;
+        expect(scheduleText({ cronExpression: '0 3 * * 0,1,5', runOnce: false }, t)).toBe('Mon, Fri, Sun at 03:00');
+        expect(scheduleText({ cronExpression: '30 18 * * *', runOnce: false }, t)).toBe('Every day at 18:30');
+        expect(scheduleText({ cronExpression: '@manual', runOnce: false }, t)).toBe('Manual only');
     });
 });

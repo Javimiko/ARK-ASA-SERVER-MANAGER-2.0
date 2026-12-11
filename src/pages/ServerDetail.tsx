@@ -15,11 +15,12 @@ import { StatusDot } from '../ui/StatusDot';
 import { cn } from '../utils/helpers';
 import ServerConsole from './ServerConsole';
 import ServerMods from './ServerMods';
+import ServerTasks from './ServerTasks';
 
 const LIVE = new Set(['running', 'online', 'starting', 'restarting', 'updating']);
 const POLL = { refetchInterval: 10000 };
 
-// Section links. Summary, console and mods are redesigned; the rest open the legacy screens,
+// Section links. Summary, console, mods and tasks are redesigned; the rest open the legacy screens,
 // which work on the active server (set when this page opens).
 const TAB = 'inline-flex h-9 items-center border-b-2 border-transparent px-3 text-ink-dim transition-colors hover:text-ink aria-[current]:border-accent aria-[current]:text-ink';
 
@@ -176,11 +177,12 @@ export default function ServerDetail() {
                 <NavLink to={`/servers/${server.id}/mods`} className={TAB}>{t('serverView.tabs.mods', 'Mods')}</NavLink>
                 <NavLink to="/config" className={TAB}>{t('serverView.tabs.config', 'Config')}</NavLink>
                 <NavLink to="/backups" className={TAB}>{t('serverView.tabs.backups', 'Backups')}</NavLink>
-                <NavLink to="/scheduler" className={TAB}>{t('serverView.tabs.tasks', 'Tasks')}</NavLink>
+                <NavLink to={`/servers/${server.id}/tasks`} className={TAB}>{t('serverView.tabs.tasks', 'Tasks')}</NavLink>
             </nav>
 
             {section === 'console' ? <ServerConsole key={server.id} server={server} />
-                : section === 'mods' ? <ServerMods key={server.id} server={server} /> : (
+                : section === 'mods' ? <ServerMods key={server.id} server={server} />
+                : section === 'tasks' ? <ServerTasks key={server.id} server={server} /> : (
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
                 <Panel title={t('serverView.state', 'State')}>
                     <dl>

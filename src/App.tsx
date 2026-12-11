@@ -18,6 +18,7 @@ const ServerDetail = lazy(() => import('./pages/ServerDetail'));
 const ServerManager = lazy(() => import('./pages/ServerManager'));
 const ModManager = lazy(() => import('./pages/ModManager'));
 const Mods = lazy(() => import('./pages/Mods'));
+const Tasks = lazy(() => import('./pages/Tasks'));
 const ConfigEditor = lazy(() => import('./pages/ConfigEditor'));
 const Backups = lazy(() => import('./pages/Backups'));
 const RconConsole = lazy(() => import('./pages/RconConsole'));
@@ -68,6 +69,8 @@ const router = createBrowserRouter(
             <Route path="servers/:id" element={<ServerDetail />} />
             <Route path="servers/:id/console" element={<ServerDetail />} />
             <Route path="servers/:id/mods" element={<ServerDetail />} />
+            <Route path="servers/:id/tasks" element={<ServerDetail />} />
+            <Route path="tasks" element={<Tasks />} />
             <Route path="mods" element={<Mods />} />
             <Route path="tools/mod-manager" element={<ModManager />} />
             <Route path="config" element={<ConfigEditor />} />

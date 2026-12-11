@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import { useServerStore } from '../stores/serverStore';
 import { useTauriEvent } from './useTauriEvent';
 import type { ServerStatus } from '../types';
+import type { RoutineProgressEvent } from '../utils/routines';
 
 /**
  * App-wide server sync: live status events, a 10 s refresh while the window is visible,
@@ -11,6 +13,7 @@ import type { ServerStatus } from '../types';
  */
 export function useServerSync() {
     const { t } = useTranslation();
+    const qc = useQueryClient();
     const servers = useServerStore((s) => s.servers);
     const serverIds = servers.map((s) => s.id).join(',');
 
@@ -52,5 +55,16 @@ export function useServerSync() {
 
     useTauriEvent<{ server_id: number; anomaly_type: string; details: string }>('log_anomaly', (p) => {
         toast.error(`${nameOf(p.server_id)}: ${p.anomaly_type}\n${p.details}`, { duration: 15000 });
+    });
+
+    // Routines run in the backend; this keeps their progress fresh and reports how each one ended.
+    useTauriEvent<RoutineProgressEvent>('routine-progress', (p) => {
+        qc.invalidateQueries({ queryKey: ['running-routines'] });
+        if (p.status === 'running') return;
+        qc.invalidateQueries({ queryKey: ['routines'] });
+        const name = `${nameOf(p.serverId)}: ${p.name}`;
+        if (p.status === 'success') toast.success(t('routines.toast.finished', { name, defaultValue: 'Routine "{{name}}" finished' }));
+        if (p.status === 'failed') toast.error(t('routines.toast.failed', { name, error: p.message ?? '', defaultValue: 'Routine "{{name}}" failed: {{error}}' }), { duration: 8000 });
+        if (p.status === 'cancelled') toast(t('routines.toast.cancelled', { name, defaultValue: 'Routine "{{name}}" cancelled' }));
     });
 }

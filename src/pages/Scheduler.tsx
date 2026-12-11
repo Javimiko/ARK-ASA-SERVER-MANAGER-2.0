@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { RoutinesPanel } from '../components/scheduler/RoutinesPanel';
 import {
     Save,
     Trash2,
@@ -619,8 +618,6 @@ export default function Scheduler() {
                 )}
             </div>
 
-            {/* Routines: chained steps for opening hours, maintenance and events */}
-            <RoutinesPanel serverId={selectedServerId} />
 
             {/* Quick Preset One-Click Automation Recipes */}
             <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-5 space-y-3">

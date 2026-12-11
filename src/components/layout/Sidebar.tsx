@@ -48,6 +48,7 @@ export default function Sidebar() {
         { to: '/config', label: t('sidebar.configEditor', 'Config Editor') },
         { to: '/rcon', label: t('sidebar.rconConsole', 'RCON Console') },
         { to: '/tools/mod-manager', label: t('shell.legacyModManager', 'Mod manager (old)') },
+        { to: '/scheduler', label: t('shell.legacyScheduler', 'Scheduler (old)') },
         { to: '/tools/advanced', label: t('sidebar.advanced', 'Boot Launch Parameter') },
         { to: '/hardware', label: t('sidebar.hardware', 'Hardware Allocation') },
         { to: '/tools/plugins', label: t('sidebar.plugins', 'Plugins') },
@@ -64,7 +65,7 @@ export default function Sidebar() {
                 <ul className="space-y-0.5">
                     <NavItem to="/" icon={LayoutGrid} label={t('shell.nav.cluster', 'Cluster')} />
                     <NavItem to="/mods" icon={Puzzle} label={t('sidebar.modManager', 'Mods')} />
-                    <NavItem to="/scheduler" icon={CalendarClock} label={t('shell.nav.tasks', 'Tasks')} />
+                    <NavItem to="/tasks" icon={CalendarClock} label={t('shell.nav.tasks', 'Tasks')} />
                     <NavItem to="/backups" icon={Archive} label={t('shell.nav.backups', 'Backups')} />
                 </ul>
 

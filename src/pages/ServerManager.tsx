@@ -20,8 +20,6 @@ import MoveServerDialog from '../components/server/MoveServerDialog';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import PortConflictModal from '../components/server/PortConflictModal';
 import CrashDoctorModal from '../components/server/CrashDoctorModal';
-import { TimedShutdownModal } from '../components/server/TimedShutdownModal';
-import { ServerTimedShutdownBanner } from '../components/server/ServerTimedShutdownBanner';
 import { useServerOrganizationStore } from '../stores/serverOrganizationStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -77,7 +75,6 @@ export default function ServerManager() {
     const [deleteConfirmServer, setDeleteConfirmServer] = useState<Server | null>(null);
     const [deleteSaveInfo, setDeleteSaveInfo] = useState<ServerSaveInfo | null>(null);
     const [forceStopServerId, setForceStopServerId] = useState<number | null>(null);
-    const [timedShutdownServer, setTimedShutdownServer] = useState<Server | null>(null);
     const [showImportDialog, setShowImportDialog] = useState(false);
     const [showNonDedicatedImport, setShowNonDedicatedImport] = useState(false);
     const [showExportModal, setShowExportModal] = useState(false);
@@ -1410,7 +1407,7 @@ export default function ServerManager() {
                 ) : (server.status === 'running' || server.status === 'online') ? (
                     <div className="relative group/stop" onClick={(e) => e.stopPropagation()}>
                         <button
-                            onClick={() => setTimedShutdownServer(server)}
+                            onClick={() => navigate(`/servers/${server.id}/tasks`)}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-400 border border-red-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md shadow-red-500/10"
                             title={t('dashboard.stopOptions', 'Stop / Shutdown Options')}
                         >
@@ -1422,7 +1419,7 @@ export default function ServerManager() {
                         {/* Stop Options Dropdown */}
                         <div className="absolute bottom-full right-0 mb-2 w-52 bg-[var(--surface)] backdrop-blur-xl border border-[var(--border)] rounded-xl shadow-2xl opacity-0 invisible group-hover/stop:opacity-100 group-hover/stop:visible transition-all duration-200 z-50 overflow-hidden scale-95 group-hover/stop:scale-100 p-1">
                             <button
-                                onClick={() => setTimedShutdownServer(server)}
+                                onClick={() => navigate(`/servers/${server.id}/tasks`)}
                                 className="w-full text-left px-3 py-2.5 text-xs hover:bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded-lg transition-colors flex items-center gap-2 font-medium"
                             >
                                 <Timer className="w-4 h-4 text-amber-500 shrink-0" />
@@ -1638,9 +1635,6 @@ export default function ServerManager() {
                     </div>
                 </div>
             </div>
-
-            {/* Timed Shutdown Banner - always visible */}
-            <ServerTimedShutdownBanner serverId={server.id} className="mt-3" />
 
             {/* Collapsible Details Section */}
             <AnimatePresence initial={false}>
@@ -2647,7 +2641,7 @@ export default function ServerManager() {
                                                               ) : (server.status === 'running' || server.status === 'online') ? (
                                                                   <div className="relative group/stop">
                                                                       <button
-                                                                          onClick={() => setTimedShutdownServer(server)}
+                                                                          onClick={() => navigate(`/servers/${server.id}/tasks`)}
                                                                           className="relative flex items-center justify-center w-11 h-11 rounded-full bg-rose-500/15 hover:bg-rose-500/30 text-rose-600 dark:text-rose-300 border border-rose-500/35 hover:border-rose-400/70 shadow-[0_0_14px_rgba(244,63,94,0.3)] hover:shadow-[0_0_24px_rgba(244,63,94,0.55)] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group/btn"
                                                                           title={t('dashboard.stopOptions', 'Stop / Shutdown Options')}
                                                                       >
@@ -2658,7 +2652,7 @@ export default function ServerManager() {
                                                                       <div className="absolute top-full left-1/2 -translate-x-1/2 xl:left-auto xl:right-0 xl:translate-x-0 mt-3 w-56 bg-[var(--surface)] backdrop-blur-2xl border border-[var(--border)] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.06)] opacity-0 invisible group-hover/stop:opacity-100 group-hover/stop:visible transition-all duration-200 z-50 overflow-hidden origin-top xl:origin-top-right scale-95 group-hover/stop:scale-100 p-1.5 space-y-1">
                                                                           <div className="px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase text-rose-600 dark:text-rose-400">{t('serverManager.actions.shutdownOptions', 'Shutdown Options')}</div>
                                                                           <button
-                                                                              onClick={() => setTimedShutdownServer(server)}
+                                                                              onClick={() => navigate(`/servers/${server.id}/tasks`)}
                                                                               className="w-full text-left px-3 py-2.5 hover:bg-amber-500/15 text-[var(--text-secondary)] hover:text-amber-600 dark:hover:text-amber-300 rounded-xl transition-all flex items-center gap-2.5 text-xs font-semibold group/item cursor-pointer"
                                                                           >
                                                                               <div className="w-7 h-7 rounded-lg bg-amber-500/15 flex items-center justify-center text-amber-500 group-hover/item:scale-110 transition-transform">
@@ -2954,9 +2948,6 @@ export default function ServerManager() {
                             <div className="absolute right-6 top-6 text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">
                                 {collapsedServers[server.id] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                             </div>
-
-                            {/* Timed Shutdown Banner - always visible in expanded view */}
-                            <ServerTimedShutdownBanner serverId={server.id} className="mt-4 mx-6" />
 
                             {/* Collapsible Section */}
                             <AnimatePresence initial={false}>
@@ -3555,17 +3546,6 @@ export default function ServerManager() {
                     .map(s => ({ id: s.id, name: s.name, currentPath: s.installPath }))}
                 onBrowseFolder={handleBrowseMoveFolder}
             />
-
-            {timedShutdownServer && (
-                <TimedShutdownModal
-                    isOpen={!!timedShutdownServer}
-                    onClose={() => setTimedShutdownServer(null)}
-                    serverId={timedShutdownServer.id}
-                    serverName={timedShutdownServer.name}
-                    serverType="ASA"
-                    onImmediateStop={() => handleStopServer(timedShutdownServer.id)}
-                />
-            )}
 
             {/* Crash Doctor & Map Recovery Modal */}
             <CrashDoctorModal
