@@ -10,7 +10,6 @@ import {
 import { useServerStore } from '../stores/serverStore';
 import { useInstallStore, normalizePath } from '../stores/installStore';
 import { cn, formatInstallStage, isUpdateInProgressError, joinFolderPath, splitInstallPath } from '../utils/helpers';
-import ImportServerDialog from '../components/server/ImportServerDialog';
 import ImportNonDedicatedDialog from '../components/server/ImportNonDedicatedDialog';
 import ExportProfileModal from '../components/server/ExportProfileModal';
 import ServerPresetModal from '../components/presets/ServerPresetModal';
@@ -75,7 +74,6 @@ export default function ServerManager() {
     const [deleteConfirmServer, setDeleteConfirmServer] = useState<Server | null>(null);
     const [deleteSaveInfo, setDeleteSaveInfo] = useState<ServerSaveInfo | null>(null);
     const [forceStopServerId, setForceStopServerId] = useState<number | null>(null);
-    const [showImportDialog, setShowImportDialog] = useState(false);
     const [showNonDedicatedImport, setShowNonDedicatedImport] = useState(false);
     const [showExportModal, setShowExportModal] = useState(false);
     const [exportTargetServerIds, setExportTargetServerIds] = useState<number[]>([]);
@@ -374,7 +372,6 @@ export default function ServerManager() {
 
     const handleDialogClose = async () => {
         setDraftOpen(false);
-        setShowImportDialog(false);
         setShowNonDedicatedImport(false);
         await refreshServers();
     };
@@ -2098,7 +2095,7 @@ export default function ServerManager() {
                     </div>
 
                     <button
-                        onClick={() => setShowImportDialog(true)}
+                        onClick={() => navigate('/servers/import')}
                         className="flex items-center gap-2 h-11 px-4 bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] text-[var(--text-primary)] border border-[var(--border)] hover:border-sky-500/40 rounded-xl transition-all text-xs font-semibold whitespace-nowrap shadow-md active:scale-95 cursor-pointer"
                     >
                         <Download className="w-4 h-4 text-sky-500 shrink-0" />
@@ -3439,10 +3436,6 @@ export default function ServerManager() {
                 </div>
             )}
 
-            {/* Import Server Dialog */}
-            {showImportDialog && (
-                <ImportServerDialog onClose={handleDialogClose} />
-            )}
 
             {/* Non-Dedicated Import Dialog */}
             {showNonDedicatedImport && (

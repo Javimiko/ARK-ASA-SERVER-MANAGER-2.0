@@ -1,12 +1,11 @@
 import { useState, type ComponentType } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import {
     Archive, CalendarClock, ChevronDown, Copy, LayoutGrid, Plus, Puzzle, Settings, Wrench,
 } from 'lucide-react';
 import { useServerStore } from '../../stores/serverStore';
-import { useInstallStore } from '../../stores/installStore';
 import { usePublicIP } from '../../hooks/usePublicIP';
 import { StatusDot } from '../../ui/StatusDot';
 import { IconButton } from '../../ui/Button';
@@ -32,7 +31,7 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon?: Icon; label: st
 export default function Sidebar() {
     const { t } = useTranslation();
     const servers = useServerStore((s) => s.servers);
-    const setDraftOpen = useInstallStore((s) => s.setDraftOpen);
+    const navigate = useNavigate();
     const { data: publicIp } = usePublicIP();
     const [toolsOpen, setToolsOpen] = useState(false);
 
@@ -71,7 +70,7 @@ export default function Sidebar() {
 
                 <div className="mt-5 flex items-center justify-between pl-2">
                     <h2 className="text-small font-semibold text-ink-dim">{t('shell.servers', 'Servers')}</h2>
-                    <IconButton label={t('shell.newServer', 'New server')} onClick={() => setDraftOpen(true)}>
+                    <IconButton label={t('shell.newServer', 'New server')} onClick={() => navigate('/servers/new')}>
                         <Plus aria-hidden className="size-4" />
                     </IconButton>
                 </div>

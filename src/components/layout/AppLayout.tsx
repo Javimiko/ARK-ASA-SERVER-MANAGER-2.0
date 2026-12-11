@@ -6,7 +6,6 @@ import Sidebar from './Sidebar';
 import TitleBar from './TitleBar';
 import { optimizeMemory } from '../../utils/tauri';
 import FloatingInstallCenter from '../server/FloatingInstallCenter';
-import InstallServerDialog from '../server/InstallServerDialog';
 import { useInstallStore } from '../../stores/installStore';
 import { useServerStore } from '../../stores/serverStore';
 
@@ -15,8 +14,7 @@ export default function AppLayout() {
     useServerSync();
     const location = useLocation();
     const navigate = useNavigate();
-    const { activeInstalls, currentlyViewingPath, setViewingPath, isDraftOpen, setDraftOpen } = useInstallStore();
-    const hasViewingTask = currentlyViewingPath && activeInstalls[currentlyViewingPath];
+    const { currentlyViewingPath, setViewingPath, isDraftOpen, setDraftOpen } = useInstallStore();
     const hasInstalledServers = useServerStore(state => state.servers.length > 0);
 
     // Stores start empty; wait for the first load before deciding there are no servers.
@@ -33,12 +31,24 @@ export default function AppLayout() {
     useEffect(() => {
         if (serversLoaded && !hasInstalledServers) {
             const path = location.pathname;
-            const isAllowed = path === '/servers' || path === '/settings';
+            const isAllowed = path === '/servers' || path === '/servers/new' || path === '/servers/import' || path === '/settings';
             if (!isAllowed) {
-                navigate('/servers', { replace: true });
+                navigate('/servers/new', { replace: true });
             }
         }
     }, [serversLoaded, hasInstalledServers, location.pathname, navigate]);
+
+    // Older screens and the corner install center still ask the store to open the install dialog;
+    // the new server page replaces it.
+    useEffect(() => {
+        if (isDraftOpen) {
+            setDraftOpen(false);
+            navigate('/servers/new');
+        } else if (currentlyViewingPath) {
+            setViewingPath(null);
+            navigate(`/servers/new?path=${encodeURIComponent(currentlyViewingPath)}`);
+        }
+    }, [isDraftOpen, currentlyViewingPath, setDraftOpen, setViewingPath, navigate]);
 
     useEffect(() => {
         // Memory optimization: Trim working set periodically without page-fault churn
@@ -65,14 +75,6 @@ export default function AppLayout() {
 
             {/* Floating concurrent server installation center */}
             <FloatingInstallCenter />
-
-            {/* Global restore dialog when clicking 'View Logs' from background tasks OR setup drafts */}
-            {(hasViewingTask || isDraftOpen) && (
-                <InstallServerDialog onClose={() => {
-                    setViewingPath(null);
-                    setDraftOpen(false);
-                }} />
-            )}
         </div>
     );
 }

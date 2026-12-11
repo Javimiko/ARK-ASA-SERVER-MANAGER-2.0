@@ -121,6 +121,28 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 
   **No se ha probado dentro de Tauri.**
 
+### Fase 8 hecha (rama `ui-redesign`)
+
+- **Nuevo servidor** en `/servers/new` (`src/pages/NewServer.tsx`), en cuatro pasos:
+  1. Mapa: oficiales, de mods, u otro escribiendo su nombre de servidor (por ejemplo `Dragontopia_WP`). Los mapas de mods añaden sus argumentos de arranque, como antes.
+  2. Nombre y carpeta: nombre, jugadores máximos, carpeta padre y carpeta del servidor, contraseñas, PvE y juego cruzado. Avisa si el nombre de carpeta no vale en Windows o si otro servidor ya usa esa carpeta.
+  3. Puertos: propone puertos libres al llegar al paso. Se pueden copiar los de otro servidor. Si alguno coincide con otro servidor, dice con cuál y que no pueden estar encendidos a la vez.
+  4. Instalar: resumen y espacio libre en la unidad, con aviso por debajo de 65 GB.
+  
+  Al instalar, la página muestra el progreso y la salida de SteamCMD. Permite cancelar (borrando o no lo descargado) y, al terminar, abrir el servidor. Se puede salir de la página: el progreso sigue en el centro de instalación de la esquina, y «Ver logs» vuelve a `/servers/new?path=…`.
+- **Importar un servidor** en `/servers/import` (`src/pages/ImportServer.tsx`): carpeta, lectura automática con `preview_import_settings` (mapa, jugadores, puertos, mods, clúster, partida guardada y avisos), nombre e importar. No deja importar si la carpeta ya es de otro servidor o si es el juego y no un servidor dedicado.
+- El «+» del menú lateral lleva a `/servers/new`. Sin servidores, la app abre esa página en vez de `/servers`. Las pantallas antiguas que abrían el diálogo (plantillas de `ServerManager`, centro de instalación) siguen llamando a `setDraftOpen` y `setViewingPath`; `AppLayout` las redirige a la página nueva y la plantilla rellena el formulario.
+- Los puertos compartidos se calculan en el frontend (`serversUsingPorts` en `portAllocator.ts`, con test) en vez de con `check_port_conflicts`, que pide un servidor ya creado.
+- Borrados `InstallServerDialog` (1752 líneas) e `ImportServerDialog`. `ImportNonDedicatedDialog` (convertir una partida de un jugador en servidor) se queda en `ServerManager` hasta la fase 10.
+- Traducciones `newServer.*` e `importView.*`, y las de `installStore.*` en español, que faltaban.
+- Verificado: `tsc`, `vite build`, 66 tests y ESLint sin avisos en los archivos nuevos y cambiados. Probado en el navegador con Tauri simulado:
+  - los cuatro pasos, con mapa por nombre, carpeta ocupada, puertos libres y copiados de otro servidor;
+  - instalar con progreso, salida y final; cancelar;
+  - importar con lectura, puertos compartidos e ir al servidor;
+  - plantillas y «Ver logs» desde las pantallas antiguas.
+
+  **No se ha probado dentro de Tauri ni con una instalación real.**
+
 **Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
 
 ## 1. Inventario
@@ -376,7 +398,7 @@ Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el n
 | 5 | Mods | Búsqueda en masa por nombre → IDs, pegar IDs, añadir a varios servidores, instalados y actualizaciones | `search_mods`, `validate_mod_ids`, `install_mod`, `uninstall_mod`, `toggle_mod`, `update_mod_order`, `apply_mods_to_server`, `check_server_mod_updates`, `push_mod_updates` | Nada todavía: `ModManager` pasa a «Más herramientas» y `ModMapHubModal` lo usa `ConfigEditor` (ver «Fase 5 hecha») |
 | 6 | Tareas | Rutinas como modelo único (sustituye la cuenta atrás), tareas cron existentes | `get_routines`, `save_routine`, `run_routine_now`, `cancel_routine`, `get_running_routines`, `get_scheduled_tasks` (+ crear, activar y borrar) | `timedShutdownStore`, `TimedShutdownModal` y `ServerTimedShutdownBanner`. `Scheduler` pasa a «Más herramientas» (ver «Fase 6 hecha») |
 | 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups` y `BackupPolicies`, borrados (ver «Fase 7 hecha») |
-| 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog` |
+| 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog`, borrados (ver «Fase 8 hecha») |
 | 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | `ConfigEditor` y `components/config/*` que no se reutilicen |
 | 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas antiguas que queden | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
 

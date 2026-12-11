@@ -21,6 +21,8 @@ const Mods = lazy(() => import('./pages/Mods'));
 const Tasks = lazy(() => import('./pages/Tasks'));
 const ConfigEditor = lazy(() => import('./pages/ConfigEditor'));
 const BackupsOverview = lazy(() => import('./pages/BackupsOverview'));
+const NewServer = lazy(() => import('./pages/NewServer'));
+const ImportServer = lazy(() => import('./pages/ImportServer'));
 const RconConsole = lazy(() => import('./pages/RconConsole'));
 const Scheduler = lazy(() => import('./pages/Scheduler'));
 const Settings = lazy(() => import('./pages/Settings'));
@@ -66,6 +68,8 @@ const router = createBrowserRouter(
             <Route index element={<Cluster />} />
             <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="servers" element={<ServerManager />} />
+            <Route path="servers/new" element={<NewServer />} />
+            <Route path="servers/import" element={<ImportServer />} />
             <Route path="servers/:id" element={<ServerDetail />} />
             <Route path="servers/:id/console" element={<ServerDetail />} />
             <Route path="servers/:id/mods" element={<ServerDetail />} />
