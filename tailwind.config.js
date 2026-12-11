@@ -36,6 +36,19 @@ export default {
           900: '#0f172a',
           950: '#020617',
         },
+        // Amber tokens (new shell)
+        canvas: 'var(--c-canvas)',
+        surface: 'var(--c-surface)',
+        raised: 'var(--c-raised)',
+        line: { DEFAULT: 'var(--c-line)', strong: 'var(--c-line-strong)' },
+        ink: { DEFAULT: 'var(--c-ink)', dim: 'var(--c-ink-dim)' },
+        accent: 'var(--c-accent)',
+        state: {
+          run: 'var(--c-state-run)',
+          busy: 'var(--c-state-busy)',
+          stop: 'var(--c-state-stop)',
+          err: 'var(--c-state-err)',
+        },
         theme: {
           primary: 'var(--bg-primary)',
           secondary: 'var(--bg-secondary)',
@@ -47,6 +60,15 @@ export default {
           text: 'var(--text-primary)',
           muted: 'var(--text-muted)',
         },
+      },
+      fontFamily: {
+        ui: ['"Segoe UI Variable Text"', '"Segoe UI Variable"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+        code: ['"Cascadia Mono"', '"Cascadia Code"', 'Consolas', 'monospace'],
+      },
+      fontSize: {
+        tiny: ['12px', '16px'],
+        small: ['13px', '18px'],
+        body: ['14px', '20px'],
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

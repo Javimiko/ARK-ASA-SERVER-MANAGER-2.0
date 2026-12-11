@@ -2,6 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Amber design tokens for the redesigned shell (docs/ui-redesign/plan.md, style A).
+   Prefixed with --c- so they never collide with the legacy theme variables. */
+:root {
+  --c-canvas: #17181A;
+  --c-surface: #202124;
+  --c-raised: #2A2B2F;
+  --c-line: #34363B;        /* decorative dividers */
+  --c-line-strong: #73767D; /* control borders: >= 3:1 on every surface */
+  --c-ink: #E9E6E1;
+  --c-ink-dim: #9C9890;
+  --c-accent: #E3A33B;
+  --c-state-run: #7DB46C;
+  --c-state-busy: #E3A33B;
+  --c-state-stop: #827E77;
+  --c-state-err: #E8735A;
+}
+
+/* New-shell surfaces: dark native controls and scrollbars, without touching legacy pages. */
+.shell {
+  color-scheme: dark;
+  accent-color: var(--c-accent);
+  scrollbar-color: var(--c-line-strong) var(--c-canvas);
+}
+
+.shell :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
 :root,
 html[data-theme="aurora-dark"],
 html.theme-aurora-dark {

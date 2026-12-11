@@ -1,4 +1,25 @@
 {
+  "shell": {
+    "nav": {
+      "label": "Main",
+      "cluster": "Cluster",
+      "tasks": "Tasks",
+      "backups": "Backups"
+    },
+    "servers": "Servers",
+    "newServer": "New server",
+    "noServers": "No servers yet. Create one with +.",
+    "moreTools": "More tools",
+    "publicIp": "Public IP",
+    "copyIp": "Copy public IP",
+    "ipCopied": "Public IP copied",
+    "status": {
+      "running": "Running",
+      "busy": "Working",
+      "stopped": "Stopped",
+      "error": "Error"
+    }
+  },
   "common": {
     "clear": "Clear",
     "save": "Save",

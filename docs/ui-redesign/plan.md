@@ -8,6 +8,7 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 - **Se elimina la UI de:** ASE, Discord, IA (asistente, copiloto y diagnóstico de crash con IA) y Wiki. Se hace antes de la fase 1, como fase de limpieza, para no rediseñar código que va a desaparecer. Los comandos del backend se mantienen.
 - **Se mantienen por ahora** (pendiente de decidir): plugins de AsaApi, traductor de chat, organización de servidores, tribe logs, UPnP, afinidad de CPU, anticheat, chat entre servidores, temas y banners.
 - **Prioridad de pantallas:** la propuesta en 3.4.
+- **Gestión de clústeres sencilla (prioridad alta):** la fase 2 incluye crear un clúster, asignarle servidores, fijar la carpeta y el ID del clúster, y arrancar, parar o reiniciar el clúster entero con arranque escalonado, todo en una sola pantalla. Sustituye a `ClusterManager`, `EditClusterDialog`, `VisualClusterBuilder` y `CrossChatConfigDialog`, que hoy reparten esto en varios diálogos.
 
 ### Limpieza hecha (rama `ui-redesign`)
 
@@ -17,6 +18,17 @@ Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de
 - Quitados los wrappers de `utils/tauri.ts` y los tipos que solo usaban ASE y Discord. **Ningún comando de Rust cambia**: el MCP sigue viendo los 423.
 - Verificado: `tsc` y `vite build` sin errores, 55 tests en verde y ESLint sin errores nuevos. No se ha probado dentro de Tauri.
 - Pendiente: las claves i18n de lo eliminado siguen en `src/i18n/locales` (se limpian al rehacer cada pantalla); `UpdateChecker` aún publica en los webhooks de Discord si había alguno configurado; `assets/intro.mp4` (16 MB) y `assets/logo.png` ya no se usaban antes de este cambio.
+
+### Fase 1 hecha (rama `ui-redesign`)
+
+- Tokens Ámbar en `globals.css` como variables `--c-*` (no chocan con las de los temas antiguos) y mapeados en Tailwind: `canvas`, `surface`, `raised`, `line`, `line-strong`, `ink`, `ink-dim`, `accent` y `state-run|busy|stop|err`. Fuentes `font-ui` (Segoe UI Variable) y `font-code` (Cascadia Mono); tamaños `text-tiny|small|body`. `cn()` aprende esos tamaños para que `tailwind-merge` no los confunda con colores (con test).
+- La clase `.shell` aplica `color-scheme: dark`, `accent-color`, `scrollbar-color` y el contorno de foco solo a los contenedores nuevos, para no alterar las páginas antiguas.
+- `src/ui/`: `Button`, `IconButton` y `StatusDot` (el estado parado es un anillo hueco, así no depende solo del color, y lleva texto para lectores de pantalla). El resto de componentes de 3.2 se crea cuando una pantalla lo necesite.
+- Barra lateral nueva por servidor: Clúster, Mods, Tareas y Backups; lista de servidores con su estado; «+» abre el asistente de instalación; «Más herramientas» (desplegable con `aria-expanded`) lleva a las páginas antiguas sin sitio todavía; al pie, Ajustes e IP pública con botón de copiar.
+- Barra de título al estilo de Windows (36 px): nombre, versión (abre el modal de actualización) y botones de ventana. Se mantiene la interceptación del cierre (bandeja o salir). Se quitan el reloj y el indicador de estado.
+- Eliminados `TopBar` y `ServerOverviewModal` (solo lo usaba la barra superior). El idioma ya estaba en Ajustes; el enlace a la comunidad de Discord desaparece.
+- **Cambio respecto al plan:** no hay prefijo `/legacy/*`. Las páginas antiguas conservan sus rutas porque navegan entre ellas por ruta; las pantallas nuevas usan rutas nuevas y, al sustituir a una antigua, la antigua se borra. Hasta la fase 3, elegir un servidor en la barra lateral lo hace activo y abre `/servers`.
+- Verificado: `tsc`, `vite build`, los 55 tests y ESLint sin errores en los archivos nuevos; probado en el navegador con 5 servidores de ejemplo (selección, desplegable, foco con teclado). No se ha probado dentro de Tauri.
 
 **Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
 
@@ -225,7 +237,7 @@ Comunes a las tres:
 - **Movimiento:** solo el pulso del estado «arrancando o actualizando» y las transiciones que responden a una acción (abrir un diálogo o un desplegable). Se respeta `prefers-reduced-motion`.
 - **Lo memorable:** el punto de estado de cada servidor y la columna de servidores. Todo lo demás, sobrio.
 
-**Implementación de los tokens:** variables CSS en `src/styles/globals.css` (un solo bloque `:root`; el modo claro, si llega, en un selector propio) mapeadas en `tailwind.config.js` como `bg`, `surface`, `raised`, `line`, `text`, `text-dim`, `accent` y `state-*`. Se eliminan `primary`, `dark` y `theme.*` cuando ya no los use ninguna pantalla.
+**Implementación de los tokens:** variables CSS en `src/styles/globals.css` (un solo bloque `:root`; el modo claro, si llega, en un selector propio) mapeadas en `tailwind.config.js` como `canvas`, `surface`, `raised`, `line`, `ink`, `ink-dim`, `accent` y `state-*` (ver «Fase 1 hecha»). Se eliminan `primary`, `dark` y `theme.*` cuando ya no los use ninguna pantalla.
 
 **Componentes base** (`src/ui/`, uno por archivo, sin librerías nuevas; se mantienen `lucide-react`, `clsx` y `tailwind-merge`):
 
@@ -262,12 +274,12 @@ No elimino nada sin tu visto bueno. En todos los casos se borra solo la UI: los 
 
 ### 3.4 Plan por fases
 
-Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el nuevo armazón y deja las páginas antiguas accesibles en `/legacy/*` hasta que su sustituta esté lista. Así la app sigue siendo usable en todas las fases, y cada fase acaba borrando lo que sustituye. Ninguna fase toca los comandos de Rust.
+Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el nuevo armazón y deja las páginas antiguas en sus rutas de siempre hasta que su sustituta esté lista. Así la app sigue siendo usable en todas las fases, y cada fase acaba borrando lo que sustituye. Ninguna fase toca los comandos de Rust.
 
 | Fase | Pantalla | Contenido | Comandos principales | Borra al terminar |
 |---|---|---|---|---|
-| 1 | Base | Tokens, tipografía, `src/ui/*`, nuevo `AppLayout` con barra lateral por servidor, rutas `/legacy/*` | `get_all_servers`, evento `server-status-change` | `Sidebar`, `TopBar`, temas (si se aprueba) |
-| 2 | Clúster | Tabla de los 5 servidores, recursos del PC, acciones en masa | `get_all_servers`, `get_player_counts`, `get_system_info`, `get_all_server_health`, `start_servers_staggered`, `stop_server`, `update_server`, `rcon_save_world` | `Dashboard`, `ClusterManager` |
+| 1 | Base | Tokens, tipografía, `src/ui/*`, nuevo `AppLayout` con barra lateral por servidor | `get_all_servers`, evento `server-status-change` | `Sidebar`, `TopBar`, temas (si se aprueba) |
+| 2 | Clúster | Tabla de los 5 servidores, recursos del PC, acciones en masa y **gestión de clústeres sencilla** (crear, asignar servidores, carpeta e ID, arrancar/parar/reiniciar el clúster) | `get_all_servers`, `get_player_counts`, `get_system_info`, `get_all_server_health`, `start_servers_staggered`, `stop_server`, `update_server`, `rcon_save_world`, `get_clusters`, `create_cluster`, `update_cluster`, `delete_cluster`, `add_server_to_cluster`, `remove_server_from_cluster`, `validate_cluster_path`, `start_cluster`, `stop_cluster`, `restart_cluster` | `Dashboard`, `ClusterManager`, `EditClusterDialog`, `VisualClusterBuilder`, `CrossChatConfigDialog` |
 | 3 | Servidor › Resumen | Cabecera con acciones, recursos del proceso, puertos, accesos a carpetas | `start_server`, `stop_server`, `restart_server`, `update_server`, `get_server_health`, `open_in_explorer`, `get_server_visibility_status`, `check_port_conflicts` | Tarjetas de `ServerManager` |
 | 4 | Servidor › Consola | Log en vivo, RCON, jugadores | `start_log_stream`, `get_server_logs`, `rcon_send_command`, `rcon_get_players`, `rcon_kick_player`, `rcon_ban_player`, `rcon_unban_player`, `rcon_message_player`, `rcon_broadcast` | `RconConsole`, `LogsConsole` |
 | 5 | Mods | Búsqueda en masa por nombre → IDs, pegar IDs, añadir a varios servidores, instalados y actualizaciones | `search_mods`, `validate_mod_ids`, `install_mod`, `uninstall_mod`, `toggle_mod`, `update_mod_order`, `apply_mods_to_server`, `check_server_mod_updates`, `push_mod_updates` | `ModManager`, `ModMapHubModal` |
@@ -275,7 +287,7 @@ Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el n
 | 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups`, `BackupPolicies` |
 | 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog` |
 | 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | `ConfigEditor` y `components/config/*` que no se reutilicen |
-| 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas `/legacy/*` | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
+| 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas antiguas que queden | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
 
 El orden es una propuesta: **tú decides la prioridad**. La 1 tiene que ir primero; el resto es independiente entre sí.
 

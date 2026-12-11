@@ -1,5 +1,10 @@
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+// Teach tailwind-merge the custom font sizes, otherwise `text-body` is taken for a color and dropped.
+const twMerge = extendTailwindMerge({
+    extend: { classGroups: { 'font-size': [{ text: ['tiny', 'small', 'body'] }] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));

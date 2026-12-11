@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import { useIdleAnimations } from '../../hooks/useIdleAnimations';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
-import TopBar from './TopBar';
 import TitleBar from './TitleBar';
 import { optimizeMemory } from '../../utils/tauri';
 import FloatingInstallCenter from '../server/FloatingInstallCenter';
 import InstallServerDialog from '../server/InstallServerDialog';
 import { useInstallStore } from '../../stores/installStore';
 import { useServerStore } from '../../stores/serverStore';
-import { cn } from '../../utils/helpers';
 
 export default function AppLayout() {
     useIdleAnimations();
@@ -51,16 +49,14 @@ export default function AppLayout() {
     }, []);
 
     return (
-        <div className={cn("flex flex-col h-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300 theme-asa")}>
+        <div className="flex h-screen flex-col overflow-hidden bg-canvas text-[var(--text-primary)] theme-asa">
             <TitleBar />
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />
-                <main className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-primary)] relative transition-colors duration-300">
-                    <TopBar />
-                    <div className="flex-1 overflow-y-auto relative theme-scrollbar">
-                        <div className="container mx-auto p-6 max-w-7xl relative z-10">
-                            <Outlet />
-                        </div>
+                <main className="relative flex-1 overflow-y-auto theme-scrollbar">
+                    {/* Legacy pages keep their container until each one is redesigned. */}
+                    <div className="container relative z-10 mx-auto max-w-7xl p-6">
+                        <Outlet />
                     </div>
                 </main>
             </div>

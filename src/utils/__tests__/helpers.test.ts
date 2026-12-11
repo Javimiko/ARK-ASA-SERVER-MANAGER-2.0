@@ -25,6 +25,9 @@ describe('helpers utility functions', () => {
         it('should resolve tailwind class conflicts correctly', () => {
             expect(cn('p-4', 'p-2')).toBe('p-2');
             expect(cn('text-red-500', 'text-blue-500')).toBe('text-blue-500');
+            // Custom font sizes must not be mistaken for text colors
+            expect(cn('text-body text-ink', 'text-canvas')).toBe('text-body text-canvas');
+            expect(cn('text-body', 'text-small')).toBe('text-small');
         });
 
         it('should handle conditional falsy values', () => {
