@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useIdleAnimations } from '../../hooks/useIdleAnimations';
+import { useServerSync } from '../../hooks/useServerSync';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TitleBar from './TitleBar';
@@ -11,6 +12,7 @@ import { useServerStore } from '../../stores/serverStore';
 
 export default function AppLayout() {
     useIdleAnimations();
+    useServerSync();
     const location = useLocation();
     const navigate = useNavigate();
     const { activeInstalls, currentlyViewingPath, setViewingPath, isDraftOpen, setDraftOpen } = useInstallStore();

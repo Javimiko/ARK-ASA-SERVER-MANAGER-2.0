@@ -13,11 +13,10 @@ import { useThemeStore } from './stores/themeStore';
 
 
 // Lazy load pages for performance optimization
-const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Cluster = lazy(() => import('./pages/Cluster'));
 const ServerManager = lazy(() => import('./pages/ServerManager'));
 const ModManager = lazy(() => import('./pages/ModManager'));
 const ConfigEditor = lazy(() => import('./pages/ConfigEditor'));
-const ClusterManager = lazy(() => import('./pages/ClusterManager'));
 const Backups = lazy(() => import('./pages/Backups'));
 const LogsConsole = lazy(() => import('./pages/LogsConsole'));
 const RconConsole = lazy(() => import('./pages/RconConsole'));
@@ -40,7 +39,6 @@ const PageLoader = () => (
     </div>
 );
 
-const IndexRedirect = () => <Navigate to="/dashboard" replace />;
 
 /**
  * Root route element: wraps the persistent app shell (`AppLayout`) in an error
@@ -63,12 +61,12 @@ const RootLayout = () => (
 const router = createBrowserRouter(
     createRoutesFromElements(
         <Route path="/" element={<RootLayout />}>
-            <Route index element={<IndexRedirect />} />
-            <Route path="dashboard" element={<Dashboard />} />
+            <Route index element={<Cluster />} />
+            <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="servers" element={<ServerManager />} />
             <Route path="mods" element={<ModManager />} />
             <Route path="config" element={<ConfigEditor />} />
-            <Route path="clusters" element={<ClusterManager />} />
+            <Route path="clusters" element={<Navigate to="/" replace />} />
             <Route path="backups" element={<Backups />} />
             <Route path="rcon" element={<RconConsole />} />
             <Route path="scheduler" element={<Scheduler />} />

@@ -22,7 +22,7 @@ const ROW_ACTIVE = 'aria-[current]:bg-raised aria-[current]:text-ink aria-[curre
 function NavItem({ to, icon: Icon, label }: { to: string; icon?: Icon; label: string }) {
     return (
         <li>
-            <NavLink to={to} className={cn(ROW, ROW_ACTIVE)}>
+            <NavLink to={to} end className={cn(ROW, ROW_ACTIVE)}>
                 {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
                 <span className="truncate">{label}</span>
             </NavLink>
@@ -59,7 +59,6 @@ export default function Sidebar() {
         { to: '/config', label: t('sidebar.configEditor', 'Config Editor') },
         { to: '/rcon', label: t('sidebar.rconConsole', 'RCON Console') },
         { to: '/logs', label: t('sidebar.logsConsole', 'Logs Console') },
-        { to: '/clusters', label: t('sidebar.clusterManager', 'Cluster Manager') },
         { to: '/tools/advanced', label: t('sidebar.advanced', 'Boot Launch Parameter') },
         { to: '/hardware', label: t('sidebar.hardware', 'Hardware Allocation') },
         { to: '/tools/plugins', label: t('sidebar.plugins', 'Plugins') },
@@ -74,7 +73,7 @@ export default function Sidebar() {
         <aside className="shell flex w-60 shrink-0 flex-col border-r border-line bg-canvas font-ui text-body text-ink">
             <nav aria-label={t('shell.nav.label', 'Main')} className="flex-1 overflow-y-auto p-2">
                 <ul className="space-y-0.5">
-                    <NavItem to="/dashboard" icon={LayoutGrid} label={t('shell.nav.cluster', 'Cluster')} />
+                    <NavItem to="/" icon={LayoutGrid} label={t('shell.nav.cluster', 'Cluster')} />
                     <NavItem to="/mods" icon={Puzzle} label={t('sidebar.modManager', 'Mods')} />
                     <NavItem to="/scheduler" icon={CalendarClock} label={t('shell.nav.tasks', 'Tasks')} />
                     <NavItem to="/backups" icon={Archive} label={t('shell.nav.backups', 'Backups')} />

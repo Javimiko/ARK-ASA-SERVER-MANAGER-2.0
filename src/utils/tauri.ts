@@ -737,16 +737,6 @@ export async function getBackupContents(backupId: number): Promise<string[]> {
 // Cluster Commands
 // ============================================================================
 
-export interface DiscoveredClusterFolder {
-    name: string;
-    path: string;
-    exists_in_db: boolean;
-}
-
-export async function scanExistingClusters(searchRoot?: string): Promise<DiscoveredClusterFolder[]> {
-    return await invoke('scan_existing_clusters', { searchRoot: searchRoot || null });
-}
-
 export async function createCluster(name: string, serverIds: number[], clusterPath?: string, clusterIdString?: string, autoLinkExisting?: boolean): Promise<Cluster> {
     return await invoke('create_cluster', { name, serverIds, clusterPath: clusterPath || null, clusterIdString: clusterIdString || null, autoLinkExisting: autoLinkExisting || false });
 }
@@ -769,10 +759,6 @@ export async function addServerToCluster(clusterId: number, serverId: number): P
 
 export async function removeServerFromCluster(clusterId: number, serverId: number): Promise<void> {
     return await invoke('remove_server_from_cluster', { clusterId, serverId });
-}
-
-export async function validateClusterPath(path: string): Promise<{ valid: boolean; error?: string }> {
-    return await invoke('validate_cluster_path', { path });
 }
 
 export async function getClusterStatus(clusterId: number): Promise<ClusterStatus> {
@@ -836,24 +822,6 @@ export async function installCrosschatAscendedPlugin(clusterId: number, config: 
 
 export async function testMysqlConnection(host: string, port: number): Promise<boolean> {
     return await invoke('test_mysql_connection', { host, port });
-}
-
-export interface ClusterValidationIssue {
-    server_id: number;
-    server_name: string;
-    level: 'error' | 'warning';
-    message: string;
-}
-
-export interface ClusterValidationResult {
-    cluster_id: number;
-    cluster_name: string;
-    cluster_path: string;
-    issues: ClusterValidationIssue[];
-}
-
-export async function validateClusterConfiguration(clusterId: number): Promise<ClusterValidationResult> {
-    return await invoke('validate_cluster_configuration', { clusterId });
 }
 
 // ============================================================================
@@ -1393,3 +1361,25 @@ export async function syncOfficialMaps(
 
 
 
+
+// Cluster view: per-process health, player counts and world save
+export interface ServerHealth {
+    serverId: number;
+    isAlive: boolean;
+    crashCount: number;
+    memoryMb: number;
+    cpuPercent: number;
+}
+
+export async function getAllServerHealth(): Promise<ServerHealth[]> {
+    return await invoke('get_all_server_health');
+}
+
+/** Player count per server id (the keys arrive as strings). */
+export async function getPlayerCounts(): Promise<Record<string, number>> {
+    return await invoke('get_player_counts');
+}
+
+export async function rconSaveWorld(serverId: number): Promise<{ success: boolean; message: string }> {
+    return await invoke('rcon_save_world', { serverId });
+}
