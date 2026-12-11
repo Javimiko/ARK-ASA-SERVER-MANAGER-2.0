@@ -69,7 +69,8 @@ Invoke-RestMethod "$($api.url)/invoke" -Method Post -Headers $h -ContentType 'ap
 - Para compilar el instalador con las firmas del actualizador:
 
   ```powershell
-  $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content "$env:USERPROFILE\.tauri\ark-server-manager.key" -Raw
-  $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
   npx tauri build --bundles nsis
+  npx tauri signer sign -f "$env:USERPROFILE\.tauri\ark-server-manager.key" -p '""' "src-tauri\target\release\bundle\nsis\ARK Server Manager_<versión>_x64-setup.exe"
   ```
+
+  El `build` avisará de que falta la clave de firma y no generará el `.sig`; el segundo comando lo crea. (Pasar la clave sin contraseña por variables de entorno deja el `build` esperando una contraseña).
