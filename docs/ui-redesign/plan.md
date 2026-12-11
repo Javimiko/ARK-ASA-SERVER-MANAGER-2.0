@@ -1,0 +1,294 @@
+# Rediseño visual del frontend: fase 0
+
+Rama: `ui-redesign` (desde `mcp-local-api`). Este documento no cambia código de la app. Recoge el inventario de pantallas, el cruce con los objetivos, la propuesta de navegación y sistema visual, y el plan por fases.
+
+## Decisiones (2026-12-11)
+
+- **Estilo visual:** A, Ámbar (sección 3.2).
+- **Se elimina la UI de:** ASE, Discord, IA (asistente, copiloto y diagnóstico de crash con IA) y Wiki. Se hace antes de la fase 1, como fase de limpieza, para no rediseñar código que va a desaparecer. Los comandos del backend se mantienen.
+- **Se mantienen por ahora** (pendiente de decidir): plugins de AsaApi, traductor de chat, organización de servidores, tribe logs, UPnP, afinidad de CPU, anticheat, chat entre servidores, temas y banners.
+- **Prioridad de pantallas:** la propuesta en 3.4.
+
+### Limpieza hecha (rama `ui-redesign`)
+
+- Eliminados `src/ase/` (salvo `creatures.ts`, que se mueve a `src/data/` porque lo usa `DinoSpawnEditor`), las rutas `/ase/*`, el selector ASA/ASE (`WelcomeOverlay`, `GameTransitionHero`, `gameStore`) y los assets de ASE.
+- Eliminadas las páginas y componentes de Discord, el asistente de IA y el copiloto (`components/ai`, `utils/ai*`, `aiStore`, `copilotStore`, `crashNotificationStore`), la sección de IA de Ajustes y la Wiki.
+- Los avisos `mod_load_failure` y `log_anomaly` del Dashboard, que antes iban al centro de notificaciones de la IA, ahora salen como toast.
+- Quitados los wrappers de `utils/tauri.ts` y los tipos que solo usaban ASE y Discord. **Ningún comando de Rust cambia**: el MCP sigue viendo los 423.
+- Verificado: `tsc` y `vite build` sin errores, 55 tests en verde y ESLint sin errores nuevos. No se ha probado dentro de Tauri.
+- Pendiente: las claves i18n de lo eliminado siguen en `src/i18n/locales` (se limpian al rehacer cada pantalla); `UpdateChecker` aún publica en los webhooks de Discord si había alguno configurado; `assets/intro.mp4` (16 MB) y `assets/logo.png` ya no se usaban antes de este cambio.
+
+**Regla de todas las fases:** no se modifica ningún comando Tauri existente (nombre, argumentos ni retorno). El MCP (`mcp/server.mjs`) y la API local (`127.0.0.1:30200`) dependen de ellos. Las mejoras de backend que aparecen aquí son opcionales, solo añaden comandos y se deciden aparte.
+
+## 1. Inventario
+
+Tamaño actual del frontend (archivos `.ts`/`.tsx`, sin tests):
+
+| Zona | Archivos | Líneas |
+|---|---|---|
+| `src/pages/` (ASA) | 24 | 32 615 |
+| `src/components/` | 105 | 30 595 |
+| `src/ase/` (copia para ASE) | 43 | 30 977 |
+
+Método: un script cruza cada archivo con [`docs/local-api/commands.json`](../local-api/commands.json). Cuenta los `invoke` directos, los wrappers de `src/utils/tauri.ts` y similares, y los stores, hooks y servicios que importa. Es una heurística: puede colar algún comando de más, pero no se deja ninguno. En las tablas se omiten los 5 comandos que casi todas las páginas heredan de `serverStore`: `get_all_servers`, `get_server_version`, `get_latest_server_version`, `check_server_reachability` y `update_server_status_in_db`. `org:` es el prefijo del plugin `plugin:server-org|`.
+
+### 1.1 Páginas ASA (`src/pages/`)
+
+| Pantalla | Ruta | Qué hace | Líneas | Comandos Tauri |
+|---|---|---|---|---|
+| `ServerManager.tsx` | `/servers` | Lista de servidores con tarjetas y acciones: arrancar, parar, reiniciar, actualizar, clonar, mover, borrar, consola, carpetas y acciones en masa | 3586 | start_server, start_server_no_mods, stop_server, restart_server, update_server, install_server, delete_server, clone_server, move_server, transfer_settings, extract_save_data, check_server_has_saves, check_port_conflicts, create_firewall_rules, get_server_logs, show_server_console, open_in_explorer, sync_server_from_ini, set_auto_update, set_update_on_start, get_all_servers_update_settings, toggle_automation, set_server_startup_config, get_server_visibility_status, hardcore_retry_mods, clear_mod_cache, repair_steamcmd, select_folder, org:archive/restore/customization |
+| `ConfigEditor.tsx` | `/config` | Editor de `GameUserSettings.ini` y `Game.ini` con formularios (tasas, stats, loot, spawns…) y modo INI en bruto | 3312 | read_config, save_config, update_server_settings, get_official_maps, sync_official_maps, get_installed_mods, install_mod, install_server, create_firewall_rules, get_setting |
+| `ModManager.tsx` | `/mods` | Búsqueda en CurseForge, mods instalados, orden de carga, importar por IDs en masa, modpacks, actualizaciones y watchdog | 2945 | search_mods, get_mod_categories, get_mod_description, get_mod_screenshots, install_mod, uninstall_mod, toggle_mod, toggle_all_mods, update_mod_order, apply_mods_to_server, copy_mods_to_server, generate_mod_config, get_mod_install_instructions, check_mod_conflicts, check_server_mod_updates, export_modpack, import_modpack, get_watchdog_config, set_watchdog_config, update_server_settings, create_firewall_rules |
+| `RconConsole.tsx` | `/rcon` | Consola RCON, jugadores (kick/ban), broadcast, guardar mundo, comandos al clúster, stream de log | 2852 | rcon_connect, rcon_disconnect, rcon_is_connected, rcon_send_command, rcon_get_players, rcon_resolve_player_ids, rcon_broadcast, rcon_kick_player, rcon_ban_player, rcon_save_world, rcon_validate_save, rcon_execute_cluster_command, start_log_stream, stop_log_stream, create_backup, start_server, stop_server, update_server |
+| `DiscordHub.tsx` | `/discord`, `/tools/discord` | Bot y puente de Discord (ASA y ASE): configuración, auditoría, vinculación de jugadores | 2476 | get/save_discord_bridge_config, start/stop_discord_bridge, test_discord_bridge_connection, get_discord_audit_logs, … (≈26, incluye comandos ASE) |
+| `Settings.tsx` | `/settings` | Ajustes de la app: rutas, SteamCMD, arranque con Windows, CurseForge, IA, logs, rollback, desinstalar | 1958 | get_setting, set_setting, verify_curseforge_key, get_steamcmd_dir, get_app_logs_dir, set_startup_shortcut, set_startup_task_scheduler, rollback_to_version, uninstall_application, lmstudio_list_models, select_folder, open_in_explorer, read_file_content |
+| `DiscordBot.tsx` | (sin ruta) | Versión anterior de la página de Discord; no está en `App.tsx` | 1797 | ≈20 comandos de Discord |
+| `Scheduler.tsx` | `/scheduler` | Tareas programadas (reinicio, backup, update, RCON) y ajustes del planificador; incluye `RoutinesPanel` | 1663 | get_scheduled_tasks, create_scheduled_task, toggle_scheduled_task, delete_scheduled_task, get_scheduler_settings, save_scheduler_settings (+ rutinas vía `RoutinesPanel`) |
+| `Dashboard.tsx` | `/dashboard` | Resumen: CPU/RAM/disco global, servidores, jugadores, auto-arranque | 1398 | get_system_info, get_player_counts, start/stop/restart_server, clone_server, move_server, transfer_settings, extract_save_data, open_in_explorer, get/set_auto_start_config, set_startup_shortcut, set_startup_task_scheduler, check_is_admin, org:* |
+| `tools/ServerOrganization.tsx` | `/tools/organization` | Carpetas, etiquetas, colores y archivo de servidores | 1294 | 16 comandos `org:*` |
+| `AIAssistant.tsx` | `/tools/ai` | Chat con IA que ejecuta acciones sobre los servidores | 1280 | ai_chat y ≈25 comandos de servidor, backup y RCON |
+| `tools/AdvancedPage.tsx` | `/tools/advanced` | Parámetros de arranque, prioridad de proceso, modo eco, liberar memoria | 1045 | update_server_settings, set_process_priority, toggle_eco_mode, optimize_memory, toggle_mod, install_mod, restart_server |
+| `Backups.tsx` | `/backups` | Lista, crea, restaura, verifica y borra backups; políticas de retención | 919 | create_backup, get_backups, restore_backup, delete_backup, verify_backup, get_backup_contents, cleanup_old_backups, get/save_backup_policy |
+| `PluginManager.tsx` | `/tools/plugins` | Plugins de AsaApi | 865 | scan_plugins, toggle_plugin, install_asa_api, import_plugin_archive, uninstall_plugin, … |
+| `ClusterManager.tsx` | `/clusters` | Clústeres: crear, asignar servidores, arrancar/parar/reiniciar el clúster | 863 | get_clusters, create_cluster, delete_cluster, add/remove_server_to/from_cluster, start/stop/restart_cluster, scan_existing_clusters, validate_cluster_configuration |
+| `LogsConsole.tsx` | `/logs` | Visor de logs del servidor con envío de comandos | 821 | get_server_logs, rcon_send_command |
+| `Hardware.tsx` | `/hardware` | Afinidad de CPU por servidor | 768 | get_cpu_topology, get/save_hardware_allocation |
+| `tools/ChatTranslator.tsx` | `/tools/chat-translator` | Plugin traductor del chat | 721 | 12 comandos `translator` |
+| `DiscordControlPanel.tsx` | `/tools/discord-control` | Panel de control remoto vía Discord | 600 | get_cluster_servers_health, get_active_players, … |
+| `FileManager.tsx` | `/tools/files` | Explorador de archivos con edición de texto | 555 | read_directory, read/write_file_content, create_directory, rename_item, delete_item, get_disks, get_parent_directory, open_in_explorer |
+| `Wiki.tsx` | `/wiki` | Base de conocimiento local en markdown | 358 | read_directory, read_file_content |
+| `tools/TribeLogViewer.tsx` | `/tools/tribe-logs` | Visor de logs de tribu | 283 | get_tribe_logs |
+| `tools/UPnPPanel.tsx` | `/tools/upnp` | Abrir puertos por UPnP | 256 | discover_upnp_gateway, forward_server_ports, remove_server_port_forwards |
+
+### 1.2 Componentes grandes (`src/components/`, ≥ 400 líneas)
+
+| Componente | Líneas | Comandos destacados |
+|---|---|---|
+| `server/InstallServerDialog.tsx` | 1753 | install_server, cancel_installation, get_install_system_specs, get_official_maps, repair_steamcmd, clear_steamcmd_cache, create_firewall_rules |
+| `presets/ServerPresetModal.tsx` | 1164 | read_config, save_config, install_mod, create_backup (+ comandos ASE) |
+| `settings/AppearanceSettings.tsx` | 887 | get/set_setting (10 temas y editor de tema personalizado) |
+| `UpdateChecker.tsx` | 832 | Actualización de la app; mezcla comandos ASE |
+| `cluster/CrossChatConfigDialog.tsx` | 795 | Chat entre servidores (MySQL, plugin, mod LACC) |
+| `backups/BackupPolicies.tsx` | 743 | get/save_backup_policy, create_backup |
+| `scheduler/RoutinesPanel.tsx` | 725 | get_routines, save_routine, delete_routine, set_routine_enabled, run_routine_now, cancel_routine, get_running_routines |
+| `cluster/VisualClusterBuilder.tsx` | 710 | get_cluster_servers_health |
+| `modals/ModMapHubModal.tsx` | 698 | search_mods, install_mod |
+| `server/ExportProfileModal.tsx` | 655 | — |
+| `layout/TopBar.tsx` | 642 | set_setting (+ comandos ASE) |
+| `server/InGameAdminModal.tsx` | 635 | — (genera comandos de admin) |
+| `cluster/DiscordBridgeSettings.tsx` | 606 | Discord |
+| `settings/FirewallSettings.tsx` | 605 | 10 comandos de firewall |
+| `layout/Sidebar.tsx` | 600 | Navegación ASA y ASE |
+| `mods/ModOrganizationBar.tsx` | 553 | get_mod_categories |
+| `server/EnhancedServerCard.tsx` | 548 | org:* |
+| `config/PlatformSelector.tsx` | 533 | update_server_settings, create_firewall_rules |
+| `server/CrashDoctorModal.tsx` | 489 | diagnose_server_crash, repair_and_recover_server |
+| `server/AntiCheatDashboard.tsx` | 473 | get/save_anti_cheat_config, get_anti_cheat_logs, sync_banlist |
+| `server/ServerStatusBar.tsx` | 462 | get_server_visibility_status |
+| `server/EnhancedDashboard.tsx` | 450 | org:* |
+| `server/AdvancedConfigDashboard.tsx` | 419 | Perfiles de evento y política de transferencias |
+| `mods/PushModUpdatesModal.tsx` | 401 | push_mod_updates, restart_server |
+
+Otros componentes: `config/` (11 editores de INI: stats, loot, engramas, crafteo, spawns…, 3434 líneas), `settings/` (14 archivos), `ai/` (9 archivos, copiloto), `ui/` (9 componentes base sueltos; no hay un sistema de componentes real).
+
+### 1.3 Copia ASE (`src/ase/`)
+
+22 páginas (19 848 líneas), 13 componentes, 3 stores y datos propios. Las más grandes: `ASEConfigEditor` (3282), `ASERconConsole` (2484), `ASEModManager` (2403), `ASEServerManager` (1484), `ASEServerOrganization` (1302), `ASEScheduler` (1115), `ASEPlayerManager` (1008), `ASEAIAssistant` (993) y `ASEDashboard` (940).
+
+Fuera de `src/ase/` hay 11 archivos que importan de ella: `App.tsx`, `AppLayout`, `Sidebar`, `TopBar`, `CloseAppModal`, `ImportServerDialog`, `ServerOverviewModal`, `UpdateChecker`, `DiscordHub`, `DinoSpawnEditor`, `presetService` y `timedShutdownStore`. Si se elimina, hay que cortar estas importaciones.
+
+### 1.4 Comandos sin usar en la UI
+
+44 de los 423 comandos no se invocan desde ningún archivo de `src/`. Algunos interesan para el rediseño:
+
+- RCON: `rcon_unban_player`, `rcon_message_player`, `rcon_set_time`, `rcon_destroy_wild_dinos`.
+- Salud por proceso: `get_server_health`, `get_all_server_health`, `set_auto_restart`.
+- Backups: `update_backup_label`, `update_backup_notes`, `toggle_backup_protection`.
+- Configuración: `list_config_backups`, `restore_config`, `backup_all_configs`, `preview_game_user_settings`, `preview_game_ini`, `generate_startup_command`, `get_default_config`.
+- Mods: `verify_mod_integrity`.
+
+## 2. Objetivos del usuario frente al backend
+
+Leyenda: ✅ lo cubre el backend · 🟡 cubierto con matices · ❌ falta.
+
+| Objetivo | Estado | Comandos | Qué falta o qué ojo tener |
+|---|---|---|---|
+| Gestión de servidores | ✅ | `get_all_servers`, `start_server`, `stop_server`, `restart_server`, `start_servers_staggered`, `update_server_settings`, `clone_server`, `move_server`, `delete_server` | «Arrancar todos» hoy es un bucle en React con 500 ms entre servidores. El backend ya tiene `start_servers_staggered`: la nueva UI debe usarlo. |
+| Acceso rápido a archivos | 🟡 | `open_in_explorer(path)`, `read_directory`, `read_file_content`, `write_file_content` | Solo se abre `installPath`. Las rutas de Config, Logs y SavedArks se pueden construir en el frontend a partir de `installPath` (`ShooterGame\Saved\…`) sin tocar el backend. |
+| Estado por servidor | ✅ | `get_all_servers` (campo `status`), evento `server-status-change`, `get_player_counts`, `get_server_visibility_status` | El MCP no recibe eventos: tiene que consultar `get_all_servers` periódicamente. |
+| Consumo de recursos por servidor | 🟡 | Global: `get_system_info` (CPU, RAM y disco del PC). Por proceso: `get_server_health` / `get_all_server_health` (guardian: `memoryMb`, `cpuPercent`, `isAlive`, `crashCount`) | La métrica por proceso existe, pero la UI no la usa. Dos matices: (1) solo cubre los PID que ha registrado el guardian, es decir, los servidores arrancados por la app o recuperados al iniciarla; (2) cada llamada crea un `System::new()` y refresca una sola vez, así que con `sysinfo` el `cpuPercent` probablemente sale siempre 0; la memoria sí es fiable. No lo he podido comprobar porque la app no estaba abierta. Arreglar la CPU es un cambio de backend: opcional y aparte. No hay histórico: las gráficas se construirían en el frontend con muestreo. |
+| Comandos RCON | ✅ | `rcon_send_command`, `rcon_get_players`, `rcon_broadcast`, `rcon_kick_player`, `rcon_ban_player`, `rcon_unban_player`, `rcon_message_player`, `rcon_save_world`, `rcon_execute_cluster_command` | Los mensajes de aviso antes de un dino wipe o un guardado se guardan en `localStorage` (`rcon_*_broadcast_*`). El MCP no los ve. |
+| Planificación de reinicios, encendidos y apagados | ✅ | `scheduler` (7: tareas cron con aviso previo) y `routines` (7: secuencias de pasos `broadcast`, `countdown`, `wait`, `rcon`, `saveWorld`, `stop`, `start`, `restart`, `backup`, `updateServer`, `setConfig`, `destroyWildDinos`). Ambos se ejecutan en Rust | Hay dos sistemas que se solapan, más un tercero: el «apagado con cuenta atrás» (`timedShutdownStore`) vive solo en React y el MCP no puede usarlo. Propuesta: en la UI, unificar todo en **rutinas**. Una rutina `@manual` con `countdown` + `saveWorld` + `stop` y `run_routine_now` sustituye la cuenta atrás. |
+| Backups | ✅ | 12 comandos `backup` (crear, listar, restaurar, verificar, contenido, limpieza, política, etiqueta, notas, protección) | — |
+| Creación de servidores | 🟡 | `install_server`, `import_server`, `preview_import_settings`, `cancel_installation`, `check_port_conflicts`, evento `install-progress` | La asignación de puertos libres (`utils/portAllocator.ts`) vive solo en React. El MCP tiene que elegir los puertos y validarlos con `check_port_conflicts`. |
+| Actualizar el juego | ✅ | `update_server`, `get_server_version`, `get_latest_server_version`, `set_auto_update`, `set_update_on_start` | «Actualizar todos los desactualizados» compara versiones en React (`isServerOutdated`) y lanza `update_server` en paralelo. El MCP puede hacer lo mismo. El historial de actualizaciones está en `localStorage`. |
+| Actualizar configuraciones | 🟡 | `read_config`, `save_config`, `update_server_settings`, `sync_server_from_ini`, `restore_config`, `list_config_backups` | Los formularios del editor (stats, loot, spawns…) parsean y generan el INI en React (`components/config/*`, `services/presetService.ts`). El MCP solo puede leer y escribir el INI en bruto. Basta para un agente, pero los presets no se pueden usar fuera de la UI. |
+| Actualizar mods | ✅ | `check_server_mod_updates`, `push_mod_updates` (con reinicio y aviso) | — |
+| Mods: buscar en masa por nombre y obtener IDs | ❌ | `search_mods(query, …)` hace una búsqueda en CurseForge por llamada y devuelve una página de resultados | No hay resolución en masa de nombre a ID. Se puede hacer en el frontend: por cada nombre, `search_mods` y quedarse con la coincidencia exacta o pedir que se elija una. El MCP puede hacer el mismo bucle. Un comando `resolve_mod_names` es opcional (aditivo). |
+| Mods: añadir por ID | ✅ | `install_mod(serverId, modInfo)` acepta un ID «en bruto» y completa nombre y miniatura desde CurseForge | — |
+| Mods: añadir en masa | 🟡 | `validate_mod_ids` solo comprueba el formato (numérico, sin duplicados), no que el mod exista; la instalación en masa es un bucle de `install_mod` en React | Funciona tal cual. Para varios servidores: bucle por servidor, o `copy_mods_to_server` desde uno de referencia. `apply_mods_to_server` regenera la línea de mods. |
+| MCP que haga todo lo que hace la app | 🟡 | `invoke` genérico + `search_commands` cubren los 423 comandos | Ver 2.1. |
+
+### 2.1 Lógica que solo existe en React (el MCP no la alcanza)
+
+| Lógica | Dónde | Alternativa para el MCP |
+|---|---|---|
+| Apagado con cuenta atrás | `stores/timedShutdownStore.ts` (`setInterval`, broadcast, SaveWorld, stop) | Rutinas (`save_routine` + `run_routine_now`) |
+| Arrancar todos | `ServerManager.handleStartAll` | `start_servers_staggered` |
+| Actualizar todos los desactualizados | `serverStore.isServerOutdated` + bucle | Comparar `get_server_version` con `get_latest_server_version` |
+| Puertos libres para un servidor nuevo | `utils/portAllocator.ts` | Elegir puertos y validar con `check_port_conflicts` |
+| Comprobación de puertos antes de arrancar | `ServerManager.checkPortsBeforeStart` | `check_port_conflicts` |
+| Editores de INI por formulario y presets | `components/config/*`, `services/presetService.ts`, `data/presets.ts` | `read_config` / `save_config` en bruto |
+| Importación de mods en masa | `ModManager.handleBulkImportMods` | Bucle de `install_mod` |
+| Avisos de dino wipe y guardado | `RconConsole` (`localStorage`) | Pasarlos como argumento de `rcon_broadcast` |
+| Historial de actualizaciones | `utils/updateHistory.ts` (`localStorage`) | No existe |
+| IA, watchdog de IA, notificaciones de crash con diagnóstico | `utils/ai*`, `stores/crashNotificationStore.ts` | `get_crash_log`, `diagnose_server_crash` |
+| Orden y vista de la lista de servidores | `localStorage` | No aplica (solo UI) |
+
+**Requisito para no romper el MCP.** La API local no llama a Rust directamente: inyecta con `window.eval` un script que usa `window.__TAURI__.core.invoke` en la ventana principal (`src-tauri/src/services/local_api.rs`). Durante el rediseño hay que mantener `withGlobalTauri` activado, la etiqueta de la ventana principal y la app viva en la bandeja. No depende de ningún archivo de `src/`, así que reescribir la UI no le afecta.
+
+## 3. Propuesta
+
+### 3.1 Navegación y pantallas
+
+Hoy la app está organizada por herramienta: cada página tiene su propio selector de servidor y repite la carga de versiones. Son 23 rutas ASA, otras 22 de ASE y un grupo «Tools» con 10 entradas. Para 5 servidores de un mismo clúster tiene más sentido organizarla **por servidor**: el servidor es el objeto y las herramientas son pestañas dentro de él.
+
+```
+┌──────────────┬──────────────────────────────────────────────────────────┐
+│ Sabidu       │  The Island                      ● En marcha  12/70      │
+│              │  [Reiniciar] [Parar] [Actualizar] [Carpeta ▾]   v.52.1   │
+│ Clúster      │ ──────────────────────────────────────────────────────── │
+│ Mods         │  Resumen │ Consola │ Mods │ Config │ Backups │ Tareas     │
+│ Tareas       │ ──────────────────────────────────────────────────────── │
+│ Backups      │                                                          │
+│              │   (contenido de la pestaña)                              │
+│ SERVIDORES   │                                                          │
+│ ● The Island │                                                          │
+│ ● Scorched   │                                                          │
+│ ○ Ragnarok   │                                                          │
+│ ● Center     │                                                          │
+│ ◐ Aberration │                                                          │
+│   + Nuevo    │                                                          │
+│              │                                                          │
+│ Ajustes      │                                                          │
+└──────────────┴──────────────────────────────────────────────────────────┘
+```
+
+| Ruta | Pantalla | Sustituye a |
+|---|---|---|
+| `/` | **Clúster**: tabla de los 5 servidores (estado, jugadores, versión, RAM, CPU), recursos del PC y acciones en masa (arrancar con escalonado, parar, actualizar desactualizados, guardar mundo) | Dashboard, ServerManager (lista), ClusterManager |
+| `/servers/:id` | **Servidor › Resumen**: estado, recursos del proceso, puertos, mapa, jugadores conectados, accesos a carpetas (Instalación, Config, Logs, SavedArks) | ServerManager (tarjeta), ServerOverviewModal |
+| `/servers/:id/console` | **Servidor › Consola**: log en vivo + entrada RCON + jugadores (kick, ban, mensaje) + comandos frecuentes | RconConsole, LogsConsole |
+| `/servers/:id/mods` | **Servidor › Mods**: instalados, orden, activar o desactivar, actualizaciones | ModManager (parte instalada) |
+| `/servers/:id/config` | **Servidor › Config**: ajustes clave por formulario + INI en bruto con diff y copias de seguridad de config | ConfigEditor, AdvancedPage |
+| `/servers/:id/backups` | **Servidor › Backups** | Backups (filtrado) |
+| `/servers/:id/tasks` | **Servidor › Tareas**: rutinas y tareas programadas del servidor | Scheduler (filtrado), TimedShutdown |
+| `/mods` | **Mods (global)**: búsqueda en masa por nombre → IDs, pegar IDs, añadir a uno o varios servidores | ModManager (búsqueda, importación en masa), ModMapHubModal |
+| `/tasks` | **Tareas (global)**: calendario o lista de todas las rutinas y tareas | Scheduler |
+| `/backups` | **Backups (global)**: todos los servidores y políticas | Backups, BackupPolicies |
+| `/servers/new` | **Crear o importar servidor**: asistente en pasos | InstallServerDialog, ImportServerDialog |
+| `/settings` | **Ajustes** | Settings y subpaneles |
+
+Lo que no está en esta tabla queda pendiente de decidir (sección 3.3).
+
+### 3.2 Sistema visual
+
+Asunto: una consola de operaciones para una persona que gestiona 5 servidores de ARK desde Windows, normalmente con el juego abierto o el escritorio lleno de ventanas. La pantalla tiene que responder de un vistazo a «¿está todo en marcha?» y permitir actuar en dos clics. Hoy hay 10 temas de tipo cristal, con brillos y animaciones de entrada (`framer-motion`); la propuesta es lo contrario: una sola paleta sólida y densa.
+
+Propongo tres direcciones. **La elección es tuya.**
+
+**A. Ámbar (recomendada).** Fondo grafito cálido, con el ámbar como acento (el ámbar del ADN de ARK). Los estados usan colores de la naturaleza del juego, no los semáforos de cualquier panel SaaS.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `bg` | `#17181A` | Fondo de la app |
+| `surface` | `#202124` | Paneles y tablas |
+| `raised` | `#2A2B2F` | Menús, diálogos, fila seleccionada |
+| `line` | `#34363B` | Bordes y separadores |
+| `text` | `#E9E6E1` | Texto principal |
+| `text-dim` | `#9C9890` | Texto secundario |
+| `accent` | `#E3A33B` | Acción principal, foco, selección |
+| `state-running` | `#7DB46C` | En marcha (musgo) |
+| `state-busy` | `#E3A33B` | Arrancando o actualizando (ámbar, con animación de pulso) |
+| `state-stopped` | `#6E6B66` | Parado (piedra) |
+| `state-error` | `#D0563B` | Caído o error (óxido) |
+
+**B. Tek.** Azul petróleo frío con acento cian, la tecnología Tek del juego. Es la más continuista con el tema actual «Aurora».
+
+**C. Claro.** Fondo papel, tinta casi negra y acento verde musgo. Para usarla de día; se puede añadir después como segundo modo si eliges A o B.
+
+Comunes a las tres:
+
+- **Tipografía:** Segoe UI Variable para la interfaz y Cascadia Mono solo para la consola, los logs y el INI. Las dos vienen con Windows 11: cero dependencias y renderizado nativo. Cifras tabulares (`font-variant-numeric: tabular-nums`) en tablas y métricas. Escala de escritorio densa: 12 / 13 / **14 (cuerpo)** / 16 / 20 / 24. Sin mayúsculas en etiquetas.
+- **Forma:** radio de 4 px en controles y 8 px en paneles, para marcar la jerarquía. Sin sombras dentro de la ventana; solo los diálogos flotan. Bordes de 1 px en `line`.
+- **Densidad:** rejilla de 4 px. Filas de tabla de 36 px. La lista de servidores de la barra lateral siempre visible, con un punto de estado y la RAM.
+- **Movimiento:** solo el pulso del estado «arrancando o actualizando» y las transiciones que responden a una acción (abrir un diálogo o un desplegable). Se respeta `prefers-reduced-motion`.
+- **Lo memorable:** el punto de estado de cada servidor y la columna de servidores. Todo lo demás, sobrio.
+
+**Implementación de los tokens:** variables CSS en `src/styles/globals.css` (un solo bloque `:root`; el modo claro, si llega, en un selector propio) mapeadas en `tailwind.config.js` como `bg`, `surface`, `raised`, `line`, `text`, `text-dim`, `accent` y `state-*`. Se eliminan `primary`, `dark` y `theme.*` cuando ya no los use ninguna pantalla.
+
+**Componentes base** (`src/ui/`, uno por archivo, sin librerías nuevas; se mantienen `lucide-react`, `clsx` y `tailwind-merge`):
+
+| Componente | Notas |
+|---|---|
+| `Button` | Variantes `primary`, `secondary`, `ghost` y `danger`; estado `loading` |
+| `IconButton` | Con `aria-label` obligatorio |
+| `Input`, `Select`, `Switch`, `NumberField` | Nativos con estilo (`<select>`, `<input type="checkbox" role="switch">`) |
+| `Tabs` | Las pestañas del servidor, enlazadas a la ruta |
+| `Table` | Densa, con ordenación y selección múltiple para acciones en masa |
+| `StatusDot` / `StatusLabel` | Los 4 estados |
+| `Meter` | Barra de CPU y RAM con valor numérico |
+| `Panel` | Contenedor con título opcional |
+| `Dialog` / `ConfirmDialog` | Sobre `<dialog>` nativo. Lo destructivo exige confirmación y nombra lo que se borra |
+| `Console` | Log de solo lectura con autodesplazamiento + entrada de comando con historial |
+| `EmptyState` | Explica qué hacer |
+| Toasts | Se sigue con `react-hot-toast`, ya instalado |
+
+### 3.3 Qué se elimina (**decisión tuya**)
+
+No elimino nada sin tu visto bueno. En todos los casos se borra solo la UI: los comandos del backend se quedan, así que el MCP los sigue viendo.
+
+| Candidato | Líneas aprox. | Nota |
+|---|---|---|
+| UI de ASE (`src/ase/`, rutas `/ase/*`, selector ASA/ASE, `GameTransitionHero`) | ≈ 31 000 | Solo usas ASA. Hay que cortar las importaciones de 11 archivos (1.3). |
+| Discord (`DiscordHub`, `DiscordBot` huérfano, `DiscordControlPanel`, `cluster/DiscordBridgeSettings`, `settings/DiscordIntegration`) | ≈ 5 900 | El puente seguiría funcionando si ya está configurado. |
+| Asistente de IA, copiloto, watchdog de IA y diagnóstico de crash con IA (`AIAssistant`, `components/ai`, `utils/ai*`, `aiStore`, `copilotStore`, `crashNotificationStore`) | ≈ 4 800 | Tu MCP con Claude cubre ese papel. |
+| Wiki | 358 | — |
+| Plugins de AsaApi (`PluginManager`) y traductor de chat (`ChatTranslator`) | ≈ 1 600 | ¿Usas AsaApi? |
+| Organización de servidores (carpetas, etiquetas, colores, archivo) | ≈ 2 400 | Con 5 servidores aporta poco. |
+| Visor de tribe logs, UPnP, afinidad de CPU (`Hardware`), anticheat, chat cruzado | ≈ 2 600 | Úsalos o no, decide. |
+| 10 temas + editor de tema personalizado (`AppearanceSettings`, `themeStore`) | ≈ 1 300 | Se sustituyen por la paleta elegida. |
+| Banners de patrocinio y donación (`SponsorBanner`, `DonationAlert`) | ≈ 280 | Vienen del proyecto original. |
+
+### 3.4 Plan por fases
+
+Estrategia: las pantallas nuevas conviven con las antiguas. La fase 1 monta el nuevo armazón y deja las páginas antiguas accesibles en `/legacy/*` hasta que su sustituta esté lista. Así la app sigue siendo usable en todas las fases, y cada fase acaba borrando lo que sustituye. Ninguna fase toca los comandos de Rust.
+
+| Fase | Pantalla | Contenido | Comandos principales | Borra al terminar |
+|---|---|---|---|---|
+| 1 | Base | Tokens, tipografía, `src/ui/*`, nuevo `AppLayout` con barra lateral por servidor, rutas `/legacy/*` | `get_all_servers`, evento `server-status-change` | `Sidebar`, `TopBar`, temas (si se aprueba) |
+| 2 | Clúster | Tabla de los 5 servidores, recursos del PC, acciones en masa | `get_all_servers`, `get_player_counts`, `get_system_info`, `get_all_server_health`, `start_servers_staggered`, `stop_server`, `update_server`, `rcon_save_world` | `Dashboard`, `ClusterManager` |
+| 3 | Servidor › Resumen | Cabecera con acciones, recursos del proceso, puertos, accesos a carpetas | `start_server`, `stop_server`, `restart_server`, `update_server`, `get_server_health`, `open_in_explorer`, `get_server_visibility_status`, `check_port_conflicts` | Tarjetas de `ServerManager` |
+| 4 | Servidor › Consola | Log en vivo, RCON, jugadores | `start_log_stream`, `get_server_logs`, `rcon_send_command`, `rcon_get_players`, `rcon_kick_player`, `rcon_ban_player`, `rcon_unban_player`, `rcon_message_player`, `rcon_broadcast` | `RconConsole`, `LogsConsole` |
+| 5 | Mods | Búsqueda en masa por nombre → IDs, pegar IDs, añadir a varios servidores, instalados y actualizaciones | `search_mods`, `validate_mod_ids`, `install_mod`, `uninstall_mod`, `toggle_mod`, `update_mod_order`, `apply_mods_to_server`, `check_server_mod_updates`, `push_mod_updates` | `ModManager`, `ModMapHubModal` |
+| 6 | Tareas | Rutinas como modelo único (sustituye la cuenta atrás), tareas cron existentes | `get_routines`, `save_routine`, `run_routine_now`, `cancel_routine`, `get_running_routines`, `get_scheduled_tasks` (+ crear, activar y borrar) | `Scheduler`, `timedShutdownStore` |
+| 7 | Backups | Lista global y por servidor, restaurar, políticas, etiquetas y protección | 12 comandos `backup` | `Backups`, `BackupPolicies` |
+| 8 | Crear o importar servidor | Asistente: ruta → mapa y nombre → puertos (con sugerencia de libres) → instalar con progreso | `install_server`, `import_server`, `preview_import_settings`, `check_port_conflicts`, `cancel_installation`, evento `install-progress` | `InstallServerDialog`, `ImportServerDialog` |
+| 9 | Servidor › Config | Ajustes clave por formulario + INI en bruto con diff + historial de copias | `read_config`, `save_config`, `update_server_settings`, `list_config_backups`, `restore_config`, `sync_server_from_ini` | `ConfigEditor` y `components/config/*` que no se reutilicen |
+| 10 | Ajustes y limpieza | Ajustes reducidos; borrar lo aprobado en 3.3 y las rutas `/legacy/*` | `get_setting`, `set_setting`, `verify_curseforge_key`, … | Lo aprobado |
+
+El orden es una propuesta: **tú decides la prioridad**. La 1 tiene que ir primero; el resto es independiente entre sí.
+
+Cada fase cierra con:
+- `npm run build` sin errores y prueba manual de la pantalla.
+- Comprobación de que el MCP responde: `invoke get_all_servers` desde `mcp/server.mjs`, sin arrancar ni parar servidores.
+- MR o PR solo con tu aprobación.
+
+### 3.5 Mejoras de backend opcionales (aparte, solo aditivas)
+
+No forman parte del rediseño. Se listan por si las quieres después:
+
+1. Arreglar `cpuPercent` en `get_server_health` (reutilizar un `System` y refrescar dos veces) y registrar en el guardian los servidores que ya estaban en marcha al abrir la app.
+2. `resolve_mod_names(names[])` → mejores coincidencias de CurseForge por nombre, para que el MCP no tenga que hacer el bucle.
+3. Validar en `validate_mod_ids` que el ID existe en CurseForge, no solo el formato.
+4. Pasar a `settings` en la base de datos lo que hoy vive en `localStorage` y que el MCP debería ver (avisos de RCON, historial de actualizaciones).
