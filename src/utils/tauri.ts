@@ -407,7 +407,7 @@ export async function checkServerReachability(port: number, protocol: string): P
     return await invoke('check_server_reachability', { port, protocol });
 }
 
-export async function getServerLogs(serverId: number, installPath: string): Promise<any[]> {
+export async function getServerLogs(serverId: number, installPath: string): Promise<{ server_id: number; line: string; is_stderr: boolean }[]> {
     return await invoke('get_server_logs', { serverId, installPath });
 }
 
@@ -1327,13 +1327,54 @@ export async function cancelInstallation(
     });
 }
 
-// RCON Commands
-export async function rconBroadcast(serverId: number, message: string): Promise<string> {
+// RCON Commands. They connect on their own when the server is running.
+export interface RconResponse {
+    success: boolean;
+    message: string;
+    data: string | null;
+}
+
+export interface RconPlayer {
+    id: number;
+    name: string;
+    steamId: string;
+}
+
+export async function rconBroadcast(serverId: number, message: string): Promise<RconResponse> {
     return await invoke('rcon_broadcast', { serverId, message });
 }
 
-export async function rconCommand(serverId: number, command: string): Promise<string> {
+export async function rconCommand(serverId: number, command: string): Promise<RconResponse> {
     return await invoke('rcon_send_command', { serverId, command });
+}
+
+export async function rconGetPlayers(serverId: number): Promise<RconPlayer[]> {
+    return await invoke('rcon_get_players', { serverId });
+}
+
+export async function rconKickPlayer(serverId: number, steamId: string): Promise<RconResponse> {
+    return await invoke('rcon_kick_player', { serverId, steamId });
+}
+
+export async function rconBanPlayer(serverId: number, steamId: string): Promise<RconResponse> {
+    return await invoke('rcon_ban_player', { serverId, steamId });
+}
+
+export async function rconUnbanPlayer(serverId: number, steamId: string): Promise<RconResponse> {
+    return await invoke('rcon_unban_player', { serverId, steamId });
+}
+
+export async function rconMessagePlayer(serverId: number, steamId: string, message: string): Promise<RconResponse> {
+    return await invoke('rcon_message_player', { serverId, steamId, message });
+}
+
+// Tails ShooterGame.log and emits each new line as a `server_log_line` event.
+export async function startLogStream(serverId: number): Promise<void> {
+    return await invoke('start_log_stream', { serverId });
+}
+
+export async function stopLogStream(serverId: number): Promise<void> {
+    return await invoke('stop_log_stream', { serverId });
 }
 
 // Crash Doctor & Map Recovery

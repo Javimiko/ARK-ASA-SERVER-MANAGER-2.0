@@ -14,6 +14,7 @@ import {
     arePathsIdentical,
     isCaseOnlyPathChange,
     isSameDriveOrVolume,
+    logLevel,
 } from '../helpers';
 
 describe('helpers utility functions', () => {
@@ -144,5 +145,13 @@ describe('helpers utility functions', () => {
             expect(isSameDriveOrVolume('E:\\Servers\\server1', 'e:\\ASA\\TheIsland')).toBe(true);
             expect(isSameDriveOrVolume('E:\\Servers\\server1', 'D:\\ASA\\TheIsland')).toBe(false);
         });
+    });
+
+    it('logLevel classifies log lines by severity', () => {
+        expect(logLevel('[2026.12.11-10.00.00:000][  1]Fatal error!')).toBe('error');
+        expect(logLevel('LogNet: Connection failed')).toBe('error');
+        expect(logLevel('Warning: mod 1234 missing')).toBe('warn');
+        expect(logLevel('Server: "Ragnarok" has successfully started!')).toBe('info');
+        expect(logLevel('Errorless shutdown')).toBe('info');
     });
 });

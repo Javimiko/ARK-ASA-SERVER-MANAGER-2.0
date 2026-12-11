@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useParams } from 'react-router-dom';
+import { Link, NavLink, useMatch, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
@@ -13,11 +13,12 @@ import { startServerChecked } from '../utils/serverActions';
 import { Button, IconButton } from '../ui/Button';
 import { StatusDot } from '../ui/StatusDot';
 import { cn } from '../utils/helpers';
+import ServerConsole from './ServerConsole';
 
 const LIVE = new Set(['running', 'online', 'starting', 'restarting', 'updating']);
 const POLL = { refetchInterval: 10000 };
 
-// Section links. Only the summary is redesigned so far; the rest open the legacy screens,
+// Section links. Summary and console are redesigned; the rest open the legacy screens,
 // which work on the active server (set when this page opens).
 const TAB = 'inline-flex h-9 items-center border-b-2 border-transparent px-3 text-ink-dim transition-colors hover:text-ink aria-[current]:border-accent aria-[current]:text-ink';
 
@@ -29,8 +30,9 @@ export default function ServerDetail() {
     useServerStore((s) => s.latestPublicVersion); // re-render when the outdated check changes
     const { isServerOutdated, setActiveServer, refreshServers } = useServerStore.getState();
     const [busy, setBusy] = useState(false);
+    const onConsole = !!useMatch('/servers/:id/console');
 
-    const enabled = !!server;
+    const enabled = !!server && !onConsole;
     const { data: health } = useQuery({ queryKey: ['server-health', id], queryFn: () => getServerHealth(id), enabled, ...POLL });
     const { data: visibility } = useQuery({ queryKey: ['server-visibility', id], queryFn: () => getServerVisibility(id), enabled, ...POLL });
     const { data: conflicts } = useQuery({ queryKey: ['port-conflicts', id], queryFn: () => checkPortConflicts(id), enabled });
@@ -169,13 +171,14 @@ export default function ServerDetail() {
 
             <nav aria-label={t('serverView.sections', 'Server sections')} className="mt-4 flex flex-wrap border-b border-line">
                 <NavLink end to={`/servers/${server.id}`} className={TAB}>{t('serverView.tabs.summary', 'Summary')}</NavLink>
-                <NavLink to="/rcon" className={TAB}>{t('serverView.tabs.console', 'Console')}</NavLink>
+                <NavLink to={`/servers/${server.id}/console`} className={TAB}>{t('serverView.tabs.console', 'Console')}</NavLink>
                 <NavLink to="/mods" className={TAB}>{t('serverView.tabs.mods', 'Mods')}</NavLink>
                 <NavLink to="/config" className={TAB}>{t('serverView.tabs.config', 'Config')}</NavLink>
                 <NavLink to="/backups" className={TAB}>{t('serverView.tabs.backups', 'Backups')}</NavLink>
                 <NavLink to="/scheduler" className={TAB}>{t('serverView.tabs.tasks', 'Tasks')}</NavLink>
             </nav>
 
+            {onConsole ? <ServerConsole key={server.id} server={server} /> : (
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
                 <Panel title={t('serverView.state', 'State')}>
                     <dl>
@@ -221,6 +224,7 @@ export default function ServerDetail() {
                     </div>
                 </Panel>
             </div>
+            )}
         </div>
     );
 }

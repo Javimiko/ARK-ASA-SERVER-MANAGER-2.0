@@ -19,7 +19,6 @@ const ServerManager = lazy(() => import('./pages/ServerManager'));
 const ModManager = lazy(() => import('./pages/ModManager'));
 const ConfigEditor = lazy(() => import('./pages/ConfigEditor'));
 const Backups = lazy(() => import('./pages/Backups'));
-const LogsConsole = lazy(() => import('./pages/LogsConsole'));
 const RconConsole = lazy(() => import('./pages/RconConsole'));
 const Scheduler = lazy(() => import('./pages/Scheduler'));
 const Settings = lazy(() => import('./pages/Settings'));
@@ -66,13 +65,14 @@ const router = createBrowserRouter(
             <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="servers" element={<ServerManager />} />
             <Route path="servers/:id" element={<ServerDetail />} />
+            <Route path="servers/:id/console" element={<ServerDetail />} />
             <Route path="mods" element={<ModManager />} />
             <Route path="config" element={<ConfigEditor />} />
             <Route path="clusters" element={<Navigate to="/" replace />} />
             <Route path="backups" element={<Backups />} />
             <Route path="rcon" element={<RconConsole />} />
             <Route path="scheduler" element={<Scheduler />} />
-            <Route path="logs" element={<LogsConsole />} />
+            <Route path="logs" element={<Navigate to="/" replace />} />
             <Route path="tools/advanced" element={<AdvancedPage />} />
             <Route path="tools/plugins" element={<PluginManager />} />
             <Route path="tools/chat-translator" element={<ChatTranslator />} />

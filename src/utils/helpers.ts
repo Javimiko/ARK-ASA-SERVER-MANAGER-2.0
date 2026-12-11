@@ -222,3 +222,11 @@ export function isSameDriveOrVolume(a: string, b: string): boolean {
     }
     return !driveA && !driveB;
 }
+
+// Rough severity of a ShooterGame.log line, used only to colour the console.
+export function logLevel(line: string): 'error' | 'warn' | 'info' {
+    const l = line.toLowerCase();
+    if (/\b(error|fatal|exception|crash(ed)?|failed)\b/.test(l)) return 'error';
+    if (/\bwarn(ing)?\b/.test(l)) return 'warn';
+    return 'info';
+}
