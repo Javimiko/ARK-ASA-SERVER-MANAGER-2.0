@@ -133,7 +133,7 @@ function SpeciesTable({ species }: { species: SpeciesCount[] }) {
                     </thead>
                     <tbody>
                         {shown.map((s) => (
-                            <tr key={s.name} className="border-t border-line">
+                            <tr key={s.name} className={`border-t border-line ${s.wild + s.tamed === 0 ? 'text-ink-dim' : ''}`}>
                                 <td className="py-1">{s.name}</td>
                                 <td className="py-1 text-right tabular-nums">{s.wild.toLocaleString()}</td>
                                 <td className="py-1 text-right tabular-nums">{s.tamed.toLocaleString()}</td>
