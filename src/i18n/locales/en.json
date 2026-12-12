@@ -1,4 +1,31 @@
 {
+  "startup": {
+    "title": "Startup",
+    "downloadingOf": "Downloading mods: {{done}} of {{total}}",
+    "downloading": "Downloading mods: {{done}}",
+    "checkingMods": "Checking mods with CurseForge…",
+    "loadingMods": "Loading {{count}} mods…",
+    "world": "Loading the map and the saved world. This is the longest part.",
+    "ready": "Almost ready…",
+    "process": "Opening the server process…",
+    "elapsed_one": "{{count}} min so far.",
+    "elapsed_other": "{{count}} min so far.",
+    "joinHint": "Players can join when it finishes.",
+    "steps": {
+      "process": "Process",
+      "mods": "Mods",
+      "world": "World",
+      "ready": "Ready"
+    }
+  },
+  "alerts": {
+    "close": "Close",
+    "tryThis": "What to try:",
+    "logLine": "Log line",
+    "modLoadFailed": "Some mods did not load",
+    "noMachineId": "CurseForge does not recognise this PC",
+    "unreachable": "CurseForge is not answering"
+  },
   "serverManage": {
     "confirmClone": "Make a copy of {{name}}? It gets its own folder and free ports, the same GameUserSettings.ini, Game.ini and mods, but not the saved world, Engine.ini, backups or cluster.",
     "cloned": "{{name}} created",
@@ -622,6 +649,12 @@
     "copyIp": "Copy public IP",
     "ipCopied": "Public IP copied",
     "status": {
+      "starting": "Starting",
+      "restarting": "Restarting",
+      "updating": "Updating",
+      "repairing": "Repairing",
+      "crashed": "Crashed",
+      "timeout": "Did not start in time",
       "running": "Running",
       "busy": "Working",
       "stopped": "Stopped",
@@ -3090,8 +3123,12 @@
     "scanning": "Scanning..."
   },
   "installCenter": {
+    "expand": "Show",
+    "collapse": "Hide",
+    "resumeDraft": "Continue setting up {{name}}",
     "title": "Installation Center",
-    "activeJobs": "{{count}} installs running",
+    "activeJobs_one": "{{count}} job running",
+    "activeJobs_other": "{{count}} jobs running",
     "setupDraftActive": "1 setup draft minimized",
     "allDone": "All installations complete",
     "clearAll": "Clear finished jobs",

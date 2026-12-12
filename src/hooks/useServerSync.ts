@@ -6,6 +6,16 @@ import { useServerStore } from '../stores/serverStore';
 import { useTauriEvent } from './useTauriEvent';
 import type { ServerStatus } from '../types';
 import type { RoutineProgressEvent } from '../utils/routines';
+import { showAlert } from '../ui/alerts';
+
+// CurseForge problems the backend spots in the server log, with a plain title each.
+const MOD_ALERTS: Record<string, [string, string]> = {
+    CFCore_ModLoadFailed: ['alerts.modLoadFailed', 'Some mods did not load'],
+    CFCore_NoMachineId: ['alerts.noMachineId', 'CurseForge does not recognise this PC'],
+    CFCore_ServerUnreachable: ['alerts.unreachable', 'CurseForge is not answering'],
+};
+// Logged on every first start, before CurseForge has written its mod list; the downloads follow normally.
+const IGNORED_MOD_ALERTS = new Set(['CFCore_LibraryLoadFailed']);
 
 /**
  * App-wide server sync: live status events, a 10 s refresh while the window is visible,
@@ -49,12 +59,13 @@ export function useServerSync() {
     });
 
     useTauriEvent<{ server_id: number; error_type: string; details: string; suggestions: string[] }>('mod_load_failure', (p) => {
-        const suggestions = p.suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n');
-        toast.error(`${nameOf(p.server_id)}: ${p.error_type}\n${p.details}\n\n${t('dashboard.suggestionsLabel', 'Suggestions:')}\n${suggestions}`, { duration: 15000 });
+        if (IGNORED_MOD_ALERTS.has(p.error_type)) return;
+        const title = MOD_ALERTS[p.error_type] ? t(...MOD_ALERTS[p.error_type]) : p.error_type;
+        showAlert(`mod-${p.server_id}-${p.error_type}`, { title: `${nameOf(p.server_id)}: ${title}`, suggestions: p.suggestions, details: p.details });
     });
 
     useTauriEvent<{ server_id: number; anomaly_type: string; details: string }>('log_anomaly', (p) => {
-        toast.error(`${nameOf(p.server_id)}: ${p.anomaly_type}\n${p.details}`, { duration: 15000 });
+        showAlert(`anomaly-${p.server_id}-${p.anomaly_type}`, { title: `${nameOf(p.server_id)}: ${p.anomaly_type}`, details: p.details });
     });
 
     // Routines run in the backend; this keeps their progress fresh and reports how each one ended.

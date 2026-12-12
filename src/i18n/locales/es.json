@@ -1,4 +1,31 @@
 {
+  "startup": {
+    "title": "Arranque",
+    "downloadingOf": "Descargando mods: {{done}} de {{total}}",
+    "downloading": "Descargando mods: {{done}}",
+    "checkingMods": "Comprobando los mods con CurseForge…",
+    "loadingMods": "Cargando {{count}} mods…",
+    "world": "Cargando el mapa y la partida. Es la parte más larga.",
+    "ready": "Casi listo…",
+    "process": "Abriendo el proceso del servidor…",
+    "elapsed_one": "Lleva {{count}} min.",
+    "elapsed_other": "Lleva {{count}} min.",
+    "joinHint": "Los jugadores podrán entrar cuando termine.",
+    "steps": {
+      "process": "Proceso",
+      "mods": "Mods",
+      "world": "Mundo",
+      "ready": "Listo"
+    }
+  },
+  "alerts": {
+    "close": "Cerrar",
+    "tryThis": "Qué probar:",
+    "logLine": "Línea del registro",
+    "modLoadFailed": "Algunos mods no se cargaron",
+    "noMachineId": "CurseForge no reconoce este equipo",
+    "unreachable": "CurseForge no responde"
+  },
   "serverManage": {
     "confirmClone": "¿Hacer una copia de {{name}}? Tendrá su propia carpeta y puertos libres, el mismo GameUserSettings.ini, Game.ini y mods, pero no el mundo guardado, Engine.ini, copias de seguridad ni clúster.",
     "cloned": "{{name}} creado",
@@ -753,6 +780,12 @@
     "copyIp": "Copiar IP pública",
     "ipCopied": "IP pública copiada",
     "status": {
+      "starting": "Arrancando",
+      "restarting": "Reiniciando",
+      "updating": "Actualizando",
+      "repairing": "Reparando",
+      "crashed": "Caído",
+      "timeout": "No arrancó a tiempo",
       "running": "En marcha",
       "busy": "Trabajando",
       "stopped": "Parado",
@@ -2592,16 +2625,20 @@
     "remove": "Eliminar"
   },
   "installCenter": {
+    "expand": "Mostrar",
+    "collapse": "Ocultar",
+    "resumeDraft": "Seguir configurando {{name}}",
     "title": "Centro de instalación",
-    "activeJobs": "{{count}} se instala en ejecución",
+    "activeJobs_one": "{{count}} tarea en curso",
+    "activeJobs_other": "{{count}} tareas en curso",
     "setupDraftActive": "1 borrador de configuración minimizado",
-    "allDone": "Todas las instalaciones completas",
-    "clearAll": "Borrar trabajos terminados",
+    "allDone": "Todo terminado",
+    "clearAll": "Quitar las terminadas",
     "setupDraft": "Borrador de configuración",
     "resume": "Reanudar la configuración del servidor",
     "discard": "Descartar borrador",
     "viewLogs": "Ver registros de instalación",
-    "dismiss": "Descartar"
+    "dismiss": "Quitar"
   },
   "aiAssistant": {
     "title": "IA infinita",

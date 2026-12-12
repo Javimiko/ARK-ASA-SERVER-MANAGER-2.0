@@ -19,6 +19,7 @@ import ServerTasks from './ServerTasks';
 import ServerBackups from './ServerBackups';
 import ServerConfig from './ServerConfig';
 import { AutomationPanel, ServerMoreMenu } from '../components/server/ServerManage';
+import StartupProgress from '../components/server/StartupProgress';
 
 const LIVE = new Set(['running', 'online', 'starting', 'restarting', 'updating']);
 const POLL = { refetchInterval: 10000 };
@@ -173,6 +174,8 @@ export default function ServerDetail() {
                     <ServerMoreMenu server={server} />
                 </div>
             </header>
+
+            <StartupProgress server={server} />
 
             <nav aria-label={t('serverView.sections', 'Server sections')} className="mt-4 flex flex-wrap border-b border-line">
                 <NavLink end to={`/servers/${server.id}`} className={TAB}>{t('serverView.tabs.summary', 'Summary')}</NavLink>

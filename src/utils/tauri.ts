@@ -360,6 +360,10 @@ export async function createAllFirewallRules(): Promise<{ success: boolean; mess
     return res;
 }
 
+export async function readFileContent(path: string): Promise<string> {
+    return await invoke('read_file_content', { path });
+}
+
 export async function openInExplorer(path: string): Promise<void> {
     return await invoke('open_in_explorer', { path });
 }
