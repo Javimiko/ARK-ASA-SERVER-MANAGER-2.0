@@ -22,6 +22,21 @@ export interface SpeciesCount {
     tamed: number;
 }
 
+/** Recent positions per player (eosId), oldest first, as [lat, lon]. */
+export type Trails = Record<string, [number, number][]>;
+
+/** Adds each living player's position to their trail, keeping the last `keep` points. Players who left are dropped. */
+export function addTrails(prev: Trails, players: WorldPlayer[], keep = 60): Trails {
+    const next: Trails = {};
+    for (const p of players) {
+        if (p.dead || p.lat === undefined || p.lon === undefined) continue;
+        const trail = prev[p.eosId] ?? [];
+        const last = trail[trail.length - 1];
+        next[p.eosId] = last && last[0] === p.lat && last[1] === p.lon ? trail : [...trail, [p.lat, p.lon] as [number, number]].slice(-keep);
+    }
+    return next;
+}
+
 /** What a plugin RCON reply means: data, the plugin's own error, or no plugin (ARK answers unknown commands with text). */
 export type PluginReply<T> = { kind: 'ok'; data: T } | { kind: 'error'; message: string } | { kind: 'missing' };
 

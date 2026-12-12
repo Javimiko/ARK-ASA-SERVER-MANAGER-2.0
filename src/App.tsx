@@ -23,7 +23,6 @@ const AdvancedPage = lazy(() => import('./pages/tools/AdvancedPage'));
 const FileManager = lazy(() => import('./pages/FileManager'));
 const TribeLogViewer = lazy(() => import('./pages/tools/TribeLogViewer'));
 const UPnPPanel = lazy(() => import('./pages/tools/UPnPPanel'));
-const ServerOrganization = lazy(() => import('./pages/tools/ServerOrganization'));
 const Hardware = lazy(() => import('./pages/Hardware'));
 
 
@@ -77,7 +76,6 @@ const router = createBrowserRouter(
             <Route path="tools/files" element={<FileManager />} />
             <Route path="tools/tribe-logs" element={<TribeLogViewer />} />
             <Route path="tools/upnp" element={<UPnPPanel />} />
-            <Route path="tools/organization" element={<ServerOrganization />} />
             <Route path="hardware" element={<Hardware />} />
             <Route path="settings" element={<Settings />} />
         </Route>

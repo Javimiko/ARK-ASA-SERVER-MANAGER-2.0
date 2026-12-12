@@ -47,7 +47,6 @@ export default function Sidebar() {
         { to: '/hardware', label: t('sidebar.hardware', 'Hardware Allocation') },
         { to: '/tools/files', label: t('sidebar.fileManager', 'File Manager') },
         { to: '/tools/tribe-logs', label: t('sidebar.tribeLogs', 'Tribe Logs') },
-        { to: '/tools/organization', label: t('sidebar.serverOrganization', 'Server Organization') },
         { to: '/tools/upnp', label: t('sidebar.upnp', 'UPnP Ports') },
     ];
 

@@ -1,255 +1,116 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    Wifi, Router, Globe, Loader2, Check, X,
-    Shield, Trash2, AlertTriangle, Radio
-} from 'lucide-react';
-import { cn } from '../../utils/helpers';
-import {
-    discoverUpnpGateway, forwardServerPorts, removeServerPortForwards,
-    getAllServers,
-    type UPnPGatewayInfo, type UPnPForwardResult
-} from '../../utils/tauri';
-import { Server } from '../../types';
-import toast from 'react-hot-toast';
+import { useMutation } from '@tanstack/react-query';
+import { Radio, Trash2, Wifi } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { discoverUpnpGateway, forwardServerPorts, removeServerPortForwards } from '../../utils/tauri';
 import { useServerStore } from '../../stores/serverStore';
+import { Button } from '../../ui/Button';
 
+const FIELD = 'h-8 rounded border border-line-strong bg-canvas px-2 text-ink';
+
+// Opens a server's ports on the router with UPnP, so players outside the network can join.
 export default function UPnPPanel() {
     const { t } = useTranslation();
-    const [servers, setServers] = useState<Server[]>([]);
-    const [selectedServerId, setSelectedServerId] = useState<number | null>(null);
-    const [gateway, setGateway] = useState<UPnPGatewayInfo | null>(null);
-    const [isDiscovering, setIsDiscovering] = useState(false);
-    const [isForwarding, setIsForwarding] = useState(false);
-    const [isRemoving, setIsRemoving] = useState(false);
-    const [lastResult, setLastResult] = useState<UPnPForwardResult | null>(null);
-    const [discoveryError, setDiscoveryError] = useState<string | null>(null);
+    const servers = useServerStore((s) => s.servers);
+    const activeServer = useServerStore((s) => s.activeServer);
+    const [picked, setPicked] = useState<number | null>(null);
+    const server = servers.find((s) => s.id === (picked ?? activeServer?.id)) ?? servers[0];
 
-    const { activeServer } = useServerStore();
-
-    useEffect(() => {
-        getAllServers()
-            .then((s) => {
-                setServers(s);
-            })
-            .catch(console.error);
-    }, []);
-
-    useEffect(() => {
-        if (activeServer) {
-            setSelectedServerId(activeServer.id);
-        } else if (servers.length > 0 && !selectedServerId) {
-            setSelectedServerId(servers[0].id);
-        }
-    }, [activeServer, servers, selectedServerId]);
-
-    const handleDiscover = async () => {
-        setIsDiscovering(true);
-        setDiscoveryError(null);
-        try {
-            const gw = await discoverUpnpGateway();
-            setGateway(gw);
-            toast.success(t('upnp.discoverSuccess', 'UPnP gateway discovered successfully'));
-        } catch (error) {
-            setDiscoveryError(String(error));
-            setGateway(null);
-            toast.error(t('upnp.discoverFailed', { defaultValue: 'Gateway discovery failed: {{error}}', error: String(error) }));
-        } finally {
-            setIsDiscovering(false);
-        }
-    };
-
-    const handleForward = async () => {
-        if (!selectedServerId) return;
-        setIsForwarding(true);
-        try {
-            const result = await forwardServerPorts(selectedServerId);
-            setLastResult(result);
-            setGateway(result.gateway);
-            if (result.all_success) {
-                toast.success(t('upnp.forwardAllSuccess', 'All ports forwarded successfully!'));
-            } else {
-                toast.error(t('upnp.forwardSomeFailed', 'Some ports failed to forward'));
-            }
-        } catch (error) {
-            toast.error(t('upnp.forwardFailed', { defaultValue: 'Port forwarding failed: {{error}}', error: String(error) }));
-        } finally {
-            setIsForwarding(false);
-        }
-    };
-
-    const handleRemove = async () => {
-        if (!selectedServerId) return;
-        setIsRemoving(true);
-        try {
-            await removeServerPortForwards(selectedServerId);
-            setLastResult(null);
-            toast.success(t('upnp.removeSuccess', 'Port forwards removed'));
-        } catch (error) {
-            toast.error(t('upnp.removeFailed', { defaultValue: 'Failed to remove forwards: {{error}}', error: String(error) }));
-        } finally {
-            setIsRemoving(false);
-        }
-    };
-
-    const selectedServer = servers.find(s => s.id === selectedServerId);
+    const discover = useMutation({ mutationFn: discoverUpnpGateway });
+    const forward = useMutation({
+        mutationFn: (id: number) => forwardServerPorts(id),
+        onSuccess: (r) => (r.all_success ? toast.success(t('upnpView.forwarded', 'Ports opened')) : toast.error(t('upnpView.someFailed', 'Some ports could not be opened'))),
+        onError: (err) => toast.error(t('upnpView.forwardFailed', { message: String(err), defaultValue: 'Could not open the ports: {{message}}' })),
+    });
+    const remove = useMutation({
+        mutationFn: (id: number) => removeServerPortForwards(id),
+        onSuccess: () => { forward.reset(); toast.success(t('upnpView.removed', 'Ports closed')); },
+        onError: (err) => toast.error(t('upnpView.removeFailed', { message: String(err), defaultValue: 'Could not close the ports: {{message}}' })),
+    });
+    const gateway = forward.data?.gateway ?? discover.data;
+    const ports = server ? [
+        [t('upnpView.game', 'Game'), server.ports.gamePort, 'UDP'],
+        [t('upnpView.query', 'Query'), server.ports.queryPort, 'UDP'],
+        [t('upnpView.rcon', 'RCON'), server.ports.rconPort, 'TCP'],
+    ] as const : [];
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-500">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-teal-400">
-                        {t('upnp.title', 'UPnP Port Forwarding')}
-                    </h1>
-                    <p className="text-slate-400 mt-2 text-lg">{t('upnp.subtitle', 'Automatically configure your router for server access')}</p>
+        <div className="shell font-ui text-body text-ink">
+            <h1 className="text-2xl font-semibold">{t('upnpView.title', 'UPnP port forwarding')}</h1>
+            <p className="mt-1 max-w-prose text-ink-dim">
+                {t('upnpView.intro', 'Asks your router to forward a server\'s ports to this PC, so players outside your network can join. The router must have UPnP turned on. The forwarding lasts 24 hours unless you close it before.')}
+            </p>
+
+            <section aria-labelledby="upnp-router" className="mt-6 rounded-lg border border-line bg-surface p-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <h2 id="upnp-router" className="mr-auto font-semibold">{t('upnpView.router', 'Router')}</h2>
+                    <Button icon={<Wifi aria-hidden className="size-4" />} loading={discover.isPending} onClick={() => discover.mutate()}>
+                        {t('upnpView.discover', 'Find router')}
+                    </Button>
                 </div>
-            </div>
-
-            {/* Gateway Discovery */}
-            <div className="glass-panel rounded-2xl p-6 border border-slate-700/50">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                        <Router className="w-5 h-5 text-cyan-400" />
-                        {t('upnp.gateway', 'Gateway Status')}
-                    </h3>
-                    <button
-                        onClick={handleDiscover}
-                        disabled={isDiscovering}
-                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 rounded-xl transition-all disabled:opacity-50"
-                    >
-                        {isDiscovering ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wifi className="w-4 h-4" />}
-                        <span>{isDiscovering ? t('upnp.scanning', 'Scanning...') : t('upnp.discoverGateway', 'Discover Gateway')}</span>
-                    </button>
-                </div>
-
-                {discoveryError && (
-                    <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-300 flex items-center gap-2 mb-4">
-                        <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-                        <span>{discoveryError}</span>
-                    </div>
-                )}
-
+                {discover.isError && <p role="alert" className="mt-2 text-state-err">{t('upnpView.discoverFailed', { message: String(discover.error), defaultValue: 'No UPnP router found: {{message}}' })}</p>}
                 {gateway ? (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
-                            <p className="text-xs text-slate-500 mb-1">{t('upnp.gatewayAddr', 'Gateway Address')}</p>
-                            <p className="text-white font-mono font-bold">{gateway.gateway_address}</p>
-                        </div>
-                        <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
-                            <p className="text-xs text-slate-500 mb-1">{t('upnp.externalIp', 'External IP')}</p>
-                            <p className="text-cyan-400 font-mono font-bold">{gateway.external_ip}</p>
-                        </div>
-                        <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
-                            <p className="text-xs text-slate-500 mb-1">{t('upnp.status', 'Status')}</p>
-                            <div className="flex items-center gap-2">
-                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <p className="text-emerald-400 font-bold">{t('upnp.available', 'Available')}</p>
-                            </div>
-                        </div>
-                    </div>
-                ) : !discoveryError && !isDiscovering ? (
-                    <div className="text-center py-8 text-slate-500">
-                        <Wifi className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                        <p>{t('upnp.clickDiscover', 'Click "Discover Gateway" to detect your UPnP-enabled router')}</p>
-                    </div>
-                ) : null}
-            </div>
+                    <dl className="mt-3 grid gap-x-6 gap-y-1 text-small sm:grid-cols-[auto_1fr]">
+                        <dt className="text-ink-dim">{t('upnpView.address', 'Router address')}</dt>
+                        <dd className="font-code">{gateway.gateway_address}</dd>
+                        <dt className="text-ink-dim">{t('upnpView.publicIp', 'Public IP')}</dt>
+                        <dd className="font-code">{gateway.external_ip}</dd>
+                    </dl>
+                ) : !discover.isError && <p className="mt-2 text-small text-ink-dim">{t('upnpView.notChecked', 'Not checked yet.')}</p>}
+            </section>
 
-            {/* Port Forwarding Panel */}
-            <div className="glass-panel rounded-2xl p-6 border border-slate-700/50">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-4">
-                    <Globe className="w-5 h-5 text-teal-400" />
-                    {t('upnp.portForward', 'Port Forwarding')}
-                </h3>
-
-                <div className="space-y-4">
-
-
-                    {/* Current ports preview */}
-                    {selectedServer && (
-                        <div className="grid grid-cols-3 gap-3">
-                            <div className="bg-slate-800/50 rounded-xl p-3 border border-slate-700 text-center">
-                                <p className="text-[10px] text-slate-500 uppercase tracking-wide">{t('upnp.gamePort', 'Game Port')}</p>
-                                <p className="text-white font-mono font-bold text-lg">{selectedServer.ports.gamePort}</p>
-                                <p className="text-[10px] text-slate-500">UDP</p>
-                            </div>
-                            <div className="bg-slate-800/50 rounded-xl p-3 border border-slate-700 text-center">
-                                <p className="text-[10px] text-slate-500 uppercase tracking-wide">{t('upnp.queryPort', 'Query Port')}</p>
-                                <p className="text-white font-mono font-bold text-lg">{selectedServer.ports.queryPort}</p>
-                                <p className="text-[10px] text-slate-500">UDP</p>
-                            </div>
-                            <div className="bg-slate-800/50 rounded-xl p-3 border border-slate-700 text-center">
-                                <p className="text-[10px] text-slate-500 uppercase tracking-wide">{t('upnp.rconPort', 'RCON Port')}</p>
-                                <p className="text-white font-mono font-bold text-lg">{selectedServer.ports.rconPort}</p>
-                                <p className="text-[10px] text-slate-500">TCP</p>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Action buttons */}
-                    <div className="flex items-center gap-3">
-                        <button
-                            onClick={handleForward}
-                            disabled={isForwarding || !selectedServerId}
-                            className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white rounded-xl shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-50"
-                        >
-                            {isForwarding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}
-                            <span>{isForwarding ? t('upnp.forwarding', 'Forwarding...') : t('upnp.forwardAll', 'Forward All Ports')}</span>
-                        </button>
-                        <button
-                            onClick={handleRemove}
-                            disabled={isRemoving || !selectedServerId}
-                            className="flex items-center gap-2 px-5 py-3 bg-slate-800 hover:bg-red-500/20 hover:text-red-300 text-slate-400 border border-slate-700 rounded-xl transition-all disabled:opacity-50"
-                        >
-                            {isRemoving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                            <span>{t('upnp.remove', 'Remove')}</span>
-                        </button>
-                    </div>
-
-                    {/* Results */}
-                    {lastResult && (
-                        <div className="space-y-2 mt-4">
-                            <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                                <Shield className="w-4 h-4 text-slate-400" />
-                                {t('upnp.results', 'Forwarding Results')}
-                            </h4>
-                            {lastResult.mappings.map((m, idx) => (
-                                <div
-                                    key={idx}
-                                    className={cn(
-                                        "flex items-center justify-between p-3 rounded-xl border",
-                                        m.success
-                                            ? "bg-emerald-500/10 border-emerald-500/20"
-                                            : "bg-red-500/10 border-red-500/20"
-                                    )}
-                                >
-                                    <div className="flex items-center gap-3">
-                                        {m.success ? (
-                                            <Check className="w-4 h-4 text-emerald-400" />
-                                        ) : (
-                                            <X className="w-4 h-4 text-red-400" />
-                                        )}
-                                        <span className="text-white font-mono text-sm">{m.protocol}:{m.port}</span>
-                                    </div>
-                                    {m.error && (
-                                        <span className="text-xs text-red-300 truncate max-w-[200px]">{m.error}</span>
-                                    )}
-                                    {m.success && (
-                                        <span className="text-xs text-emerald-300">{t('upnp.forwarded', 'Forwarded')}</span>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Safety note */}
-                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
-                        <AlertTriangle className="w-3 h-3 inline mr-1 mb-0.5" />
-                        {t('upnp.safetyNote', 'UPnP mappings have a 24-hour lease by default. Your router must support UPnP/IGD for this to work. Port forwards are removed when the lease expires or manually removed.')}
-                    </div>
+            <section aria-labelledby="upnp-ports" className="mt-4 rounded-lg border border-line bg-surface p-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <h2 id="upnp-ports" className="mr-auto font-semibold">{t('upnpView.ports', 'Server ports')}</h2>
+                    <select aria-label={t('upnpView.server', 'Server')} className={FIELD} value={server?.id ?? ''}
+                        onChange={(e) => { setPicked(Number(e.target.value)); forward.reset(); }}>
+                        {servers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
                 </div>
-            </div>
+
+                {server ? (
+                    <>
+                        <table className="mt-3 w-full max-w-lg text-small">
+                            <thead className="text-ink-dim">
+                                <tr>
+                                    <th className="py-1 text-left font-normal">{t('upnpView.port', 'Port')}</th>
+                                    <th className="py-1 text-left font-normal">{t('upnpView.number', 'Number')}</th>
+                                    <th className="py-1 text-left font-normal">{t('upnpView.protocol', 'Protocol')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {ports.map(([name, port, protocol]) => (
+                                    <tr key={name} className="border-t border-line">
+                                        <td className="py-1.5">{name}</td>
+                                        <td className="py-1.5 font-code">{port}</td>
+                                        <td className="py-1.5 text-ink-dim">{protocol}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        {forward.data && (
+                            <ul aria-label={t('upnpView.results', 'Result')} className="mt-3 text-small">
+                                {forward.data.mappings.map((m) => (
+                                    <li key={`${m.protocol}${m.port}`} className={m.success ? 'text-state-run' : 'text-state-err'}>
+                                        {m.success
+                                            ? t('upnpView.mappingOk', { protocol: m.protocol, port: m.port, defaultValue: '{{protocol}} {{port}}: open' })
+                                            : t('upnpView.mappingFailed', { protocol: m.protocol, port: m.port, message: m.error ?? '', defaultValue: '{{protocol}} {{port}}: failed. {{message}}' })}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <Button variant="primary" icon={<Radio aria-hidden className="size-4" />} loading={forward.isPending} onClick={() => forward.mutate(server.id)}>
+                                {t('upnpView.forward', 'Open ports')}
+                            </Button>
+                            <Button variant="ghost" icon={<Trash2 aria-hidden className="size-4" />} loading={remove.isPending} onClick={() => remove.mutate(server.id)}>
+                                {t('upnpView.remove', 'Close ports')}
+                            </Button>
+                        </div>
+                    </>
+                ) : <p className="mt-2 text-ink-dim">{t('upnpView.noServers', 'There are no servers yet.')}</p>}
+            </section>
         </div>
     );
 }
