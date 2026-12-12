@@ -1,4 +1,28 @@
 {
+  "mapView": {
+    "map": "Map",
+    "stopped": "Start the server to see players on the map.",
+    "noPlugin": "The server does not answer the worldinfo command. Install the WorldInfo plugin (AsaApi) to see players and creatures; CPU and RAM work without it.",
+    "pluginError": "The WorldInfo plugin failed: {{message}}",
+    "rconError": "No answer over RCON: {{message}}",
+    "load": "Load",
+    "players": "Players",
+    "wild": "Wild creatures",
+    "tamed": "Tamed creatures",
+    "playerList": "Players",
+    "dead": "Dead",
+    "nobody": "Nobody online.",
+    "species": "Most common creatures",
+    "speciesName": "Species",
+    "speciesWild": "Wild",
+    "speciesTamed": "Tamed",
+    "mapLabel_one": "Map with {{count}} player",
+    "mapLabel_other": "Map with {{count}} players",
+    "imageHint": "A picture of the in-game map, from edge to edge (lat and lon 0 to 100)",
+    "changeImage": "Change map picture",
+    "addImage": "Add map picture",
+    "removeImage": "Remove picture"
+  },
   "startup": {
     "title": "Startup",
     "downloadingOf": "Downloading mods: {{done}} of {{total}}",
@@ -535,6 +559,7 @@
     "backToCluster": "Back to the cluster",
     "sections": "Server sections",
     "tabs": {
+      "map": "Map",
       "summary": "Summary",
       "console": "Console",
       "mods": "Mods",

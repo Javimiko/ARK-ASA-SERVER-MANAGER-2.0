@@ -1,4 +1,28 @@
 {
+  "mapView": {
+    "map": "Mapa",
+    "stopped": "Arranca el servidor para ver a los jugadores en el mapa.",
+    "noPlugin": "El servidor no responde al comando worldinfo. Instala el plugin WorldInfo (AsaApi) para ver jugadores y criaturas; la CPU y la RAM funcionan sin él.",
+    "pluginError": "El plugin WorldInfo ha fallado: {{message}}",
+    "rconError": "No hay respuesta por RCON: {{message}}",
+    "load": "Carga",
+    "players": "Jugadores",
+    "wild": "Criaturas salvajes",
+    "tamed": "Criaturas domesticadas",
+    "playerList": "Jugadores",
+    "dead": "Muerto",
+    "nobody": "No hay nadie conectado.",
+    "species": "Criaturas más abundantes",
+    "speciesName": "Especie",
+    "speciesWild": "Salvajes",
+    "speciesTamed": "Domesticadas",
+    "mapLabel_one": "Mapa con {{count}} jugador",
+    "mapLabel_other": "Mapa con {{count}} jugadores",
+    "imageHint": "Una imagen del mapa del juego, de borde a borde (lat y lon de 0 a 100)",
+    "changeImage": "Cambiar imagen del mapa",
+    "addImage": "Añadir imagen del mapa",
+    "removeImage": "Quitar imagen"
+  },
   "startup": {
     "title": "Arranque",
     "downloadingOf": "Descargando mods: {{done}} de {{total}}",
@@ -666,6 +690,7 @@
     "backToCluster": "Volver al clúster",
     "sections": "Secciones del servidor",
     "tabs": {
+      "map": "Mapa",
       "summary": "Resumen",
       "console": "Consola",
       "mods": "Mods",

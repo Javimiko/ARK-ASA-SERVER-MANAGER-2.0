@@ -18,6 +18,7 @@ import ServerMods from './ServerMods';
 import ServerTasks from './ServerTasks';
 import ServerBackups from './ServerBackups';
 import ServerConfig from './ServerConfig';
+import ServerMap from './ServerMap';
 import { AutomationPanel, ServerMoreMenu } from '../components/server/ServerManage';
 import StartupProgress from '../components/server/StartupProgress';
 
@@ -179,6 +180,7 @@ export default function ServerDetail() {
 
             <nav aria-label={t('serverView.sections', 'Server sections')} className="mt-4 flex flex-wrap border-b border-line">
                 <NavLink end to={`/servers/${server.id}`} className={TAB}>{t('serverView.tabs.summary', 'Summary')}</NavLink>
+                <NavLink to={`/servers/${server.id}/map`} className={TAB}>{t('serverView.tabs.map', 'Map')}</NavLink>
                 <NavLink to={`/servers/${server.id}/console`} className={TAB}>{t('serverView.tabs.console', 'Console')}</NavLink>
                 <NavLink to={`/servers/${server.id}/mods`} className={TAB}>{t('serverView.tabs.mods', 'Mods')}</NavLink>
                 <NavLink to={`/servers/${server.id}/config`} className={TAB}>{t('serverView.tabs.config', 'Config')}</NavLink>
@@ -186,7 +188,8 @@ export default function ServerDetail() {
                 <NavLink to={`/servers/${server.id}/tasks`} className={TAB}>{t('serverView.tabs.tasks', 'Tasks')}</NavLink>
             </nav>
 
-            {section === 'console' ? <ServerConsole key={server.id} server={server} />
+            {section === 'map' ? <ServerMap key={server.id} server={server} />
+                : section === 'console' ? <ServerConsole key={server.id} server={server} />
                 : section === 'mods' ? <ServerMods key={server.id} server={server} />
                 : section === 'config' ? <ServerConfig key={server.id} server={server} />
                 : section === 'backups' ? <ServerBackups key={server.id} server={server} />

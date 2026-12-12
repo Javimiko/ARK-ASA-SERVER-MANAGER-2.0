@@ -62,6 +62,7 @@ const router = createBrowserRouter(
             <Route path="servers/new" element={<NewServer />} />
             <Route path="servers/import" element={<ImportServer />} />
             <Route path="servers/:id" element={<ServerDetail />} />
+            <Route path="servers/:id/map" element={<ServerDetail />} />
             <Route path="servers/:id/console" element={<ServerDetail />} />
             <Route path="servers/:id/mods" element={<ServerDetail />} />
             <Route path="servers/:id/tasks" element={<ServerDetail />} />
