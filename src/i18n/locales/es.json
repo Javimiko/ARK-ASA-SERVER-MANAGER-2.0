@@ -198,7 +198,8 @@
     "logLine": "Línea del registro",
     "modLoadFailed": "Algunos mods no se cargaron",
     "noMachineId": "CurseForge no reconoce este equipo",
-    "unreachable": "CurseForge no responde"
+    "unreachable": "CurseForge no responde",
+    "asaApiCacheMissing": "Arrancado sin plugins: AsaApi aún no está listo para esta actualización del juego"
   },
   "serverManage": {
     "confirmClone": "¿Hacer una copia de {{name}}? Tendrá su propia carpeta y puertos libres, el mismo GameUserSettings.ini, Game.ini y mods, pero no el mundo guardado, Engine.ini, copias de seguridad ni clúster.",
