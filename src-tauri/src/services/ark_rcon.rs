@@ -139,8 +139,12 @@ impl ArkRconClient {
 
             match timeout(timeout_duration, self.read_packet()).await {
                 Ok(Ok(packet)) => {
-                    // Accept packets matching request id, id 0, or the first packet response
-                    if packet.id == id || packet.id == 0 || first_packet {
+                    // ASA pushes an unsolicited "Keep Alive" (id 0) every 10 s on every connection.
+                    // Taking it as the reply would leave the real reply queued for the next command.
+                    if packet.id == 0 && packet.body == "Keep Alive" {
+                        continue;
+                    }
+                    if packet.id == id || packet.id == 0 {
                         response_body.push_str(&packet.body);
                         first_packet = false;
                     } else {
@@ -246,5 +250,52 @@ impl ArkRconClient {
             self.next_id = 1;
         }
         id
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::net::TcpListener;
+
+    fn packet(id: i32, p_type: i32, body: &str) -> Vec<u8> {
+        let mut buf = BytesMut::new();
+        buf.put_i32_le(10 + body.len() as i32);
+        buf.put_i32_le(id);
+        buf.put_i32_le(p_type);
+        buf.put_slice(body.as_bytes());
+        buf.put_u16(0);
+        buf.to_vec()
+    }
+
+    async fn read_request_id(sock: &mut TcpStream) -> i32 {
+        let size = sock.read_i32_le().await.unwrap() as usize;
+        let mut rest = vec![0u8; size];
+        sock.read_exact(&mut rest).await.unwrap();
+        i32::from_le_bytes(rest[..4].try_into().unwrap())
+    }
+
+    #[tokio::test]
+    async fn keep_alive_is_not_taken_as_the_reply() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap().to_string();
+        tokio::spawn(async move {
+            let (mut sock, _) = listener.accept().await.unwrap();
+            let auth_id = read_request_id(&mut sock).await;
+            sock.write_all(&packet(auth_id, PACKET_TYPE_AUTH_RESPONSE, "")).await.unwrap();
+            for reply in ["first", "second"] {
+                let id = read_request_id(&mut sock).await;
+                // The keep-alive lands before the slower real reply, as on a live server.
+                sock.write_all(&packet(0, PACKET_TYPE_RESPONSE_VALUE, "Keep Alive")).await.unwrap();
+                tokio::time::sleep(Duration::from_millis(150)).await;
+                sock.write_all(&packet(id, PACKET_TYPE_RESPONSE_VALUE, reply)).await.unwrap();
+            }
+            // Keep the socket open while the client waits out its fragment window.
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        });
+
+        let mut client = ArkRconClient::connect(&addr, "pw").await.unwrap();
+        assert_eq!(client.send_command("one").await.unwrap(), "first");
+        assert_eq!(client.send_command("two").await.unwrap(), "second");
     }
 }

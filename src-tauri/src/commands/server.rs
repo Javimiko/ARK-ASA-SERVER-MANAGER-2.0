@@ -2212,6 +2212,21 @@ pub async fn start_server_no_mods(
 
 /// Graceful stop helper: SaveWorld → DoExit → wait → force-kill fallback.
 /// Used by both stop_server and restart_server to ensure world data is saved.
+/// Tells the crash watchdog the stop is on purpose. The watchdog can hold its lock for a long
+/// time (an auto-restart runs under it), so give up after a few seconds instead of hanging the
+/// stop: the process manager's stop reason already marks the exit as intentional.
+async fn mark_guardian_stopping(state: &State<'_, AppState>, server_id: i64) {
+    use tauri::Manager;
+    let Some(guardian) = state.app_handle.try_state::<crate::services::guardian::GuardianState>() else {
+        return;
+    };
+    let locked = tokio::time::timeout(std::time::Duration::from_secs(5), guardian.0.lock()).await;
+    match locked {
+        Ok(guard) => guard.mark_as_stopping(server_id).await,
+        Err(_) => println!("  ⚠️ Guardian busy for 5s — stopping server {} without marking it", server_id),
+    }
+}
+
 async fn graceful_stop(state: &State<'_, AppState>, server_id: i64) -> Result<(), String> {
     let mut gus_path_opt: Option<PathBuf> = None;
     let mut game_path_opt: Option<PathBuf> = None;
@@ -2305,14 +2320,12 @@ async fn graceful_stop(state: &State<'_, AppState>, server_id: i64) -> Result<()
 
             // Step 3: DoExit
             println!("  🚪 Sending DoExit command...");
-            use tauri::Manager;
-            if let Some(guardian) = state.app_handle.try_state::<crate::services::guardian::GuardianState>() {
-                let guard = guardian.0.lock().await;
-                guard.mark_as_stopping(server_id).await;
-            }
             // CRITICAL: Register stop reason in process_manager so monitor knows this is an authorized stop, NOT a crash
             state.process_manager.set_pending_stop_reason(server_id, crate::services::process_manager::StopReason::UserAction);
-            let _ = rcon.send_command(server_id, "DoExit").await;
+            mark_guardian_stopping(state, server_id).await;
+            if tokio::time::timeout(std::time::Duration::from_secs(10), rcon.send_command(server_id, "DoExit")).await.is_err() {
+                println!("  ⚠️ DoExit got no reply in 10s — waiting for the process anyway");
+            }
 
             // Step 4: Wait up to 30 seconds for natural exit and SQLite WAL checkpointing
             let mut wait_count = 0u32;
@@ -2442,10 +2455,7 @@ pub async fn restart_server(state: State<'_, AppState>, server_id: i64, wipe_din
         server_id,
         crate::services::process_manager::StopReason::RestartRequested,
     );
-    if let Some(guardian) = state.app_handle.try_state::<crate::services::guardian::GuardianState>() {
-        let guard = guardian.0.lock().await;
-        guard.mark_as_stopping(server_id).await;
-    }
+    mark_guardian_stopping(&state, server_id).await;
 
     // Graceful stop before restart — ensures SaveWorld and DoExit are called
     let _ = graceful_stop(&state, server_id).await;
