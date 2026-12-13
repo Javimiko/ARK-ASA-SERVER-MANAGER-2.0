@@ -5,6 +5,7 @@ import type {
     SystemInfo,
     ModInfo,
     Backup,
+    BackupPolicy,
     Cluster,
     ClusterStatus,
     ServerType,
@@ -69,25 +70,9 @@ export async function selectFolder(title: string): Promise<string | null> {
     return await invoke('select_folder', { title });
 }
 
-export async function selectFile(title: string, extensions?: string[]): Promise<string | null> {
-    return await invoke('select_file', { title, extensions });
-}
-
-export async function saveFileDialog(title: string, defaultName?: string, extensions?: string[]): Promise<string | null> {
-    return await invoke('save_file_dialog', { title, defaultName: defaultName || null, extensions: extensions || null });
-}
-
 // File Manager commands
 export async function readDirectory(path: string): Promise<any[]> {
     return await invoke('read_directory', { path });
-}
-
-export async function readFileContent(path: string): Promise<string> {
-    return await invoke('read_file_content', { path });
-}
-
-export async function writeFileContent(path: string, content: string): Promise<void> {
-    return await invoke('write_file_content', { path, content });
 }
 
 export async function getParentDirectory(path: string): Promise<string> {
@@ -117,10 +102,6 @@ export interface SteamCmdHealth {
     diskSpaceGb: number;
     hasStaleCache: boolean;
     installPath: string;
-}
-
-export async function repairSteamcmd(): Promise<void> {
-    return await invoke('repair_steamcmd');
 }
 
 export async function clearSteamcmdCache(): Promise<void> {
@@ -168,10 +149,6 @@ export async function getServerUpdateSettings(serverId: number): Promise<ServerU
     return await invoke('get_server_update_settings', { serverId });
 }
 
-export async function getAllServersUpdateSettings(): Promise<Record<number, ServerUpdateSettings>> {
-    return await invoke('get_all_servers_update_settings');
-}
-
 export interface InstallServerParams {
     serverType: ServerType;
     installPath: string;
@@ -208,10 +185,6 @@ export async function installServer(params: InstallServerParams): Promise<Server
 
 export async function startServer(serverId: number, updateOnStart: boolean = false): Promise<void> {
     return await invoke('start_server', { serverId, updateOnStart });
-}
-
-export async function startServerNoMods(serverId: number): Promise<void> {
-    return await invoke('start_server_no_mods', { serverId });
 }
 
 export async function stopServer(serverId: number): Promise<void> {
@@ -300,24 +273,8 @@ export async function previewImportSettings(installPath: string, serverType: 'AS
     return await invoke('preview_import_settings', { installPath, serverType });
 }
 
-export async function importAseServer(installPath: string, name: string, overrides?: Partial<ImportPreview>): Promise<any> {
-    return await invoke('import_ase_server', { installPath, name, overrides: overrides || null });
-}
-
 export async function toggleServerAutomation(serverId: number, toggleType: 'auto_start' | 'auto_stop' | 'intelligent_mode', enabled: boolean): Promise<void> {
     return await invoke('toggle_automation', { serverId, toggleType, enabled });
-}
-
-export async function importNonDedicatedSave(serverId: number, sourcePath: string, importType: 'file' | 'folder'): Promise<string> {
-    return await invoke('import_non_dedicated_save', { serverId, sourcePath, importType });
-}
-
-export async function transferSettings(sourceServerId: number, targetServerId: number): Promise<void> {
-    return await invoke('transfer_settings', { sourceServerId, targetServerId });
-}
-
-export async function extractSaveData(sourceServerId: number, targetServerId: number): Promise<void> {
-    return await invoke('extract_save_data', { sourceServerId, targetServerId });
 }
 
 export interface UpdateServerSettingsParams {
@@ -403,6 +360,10 @@ export async function createAllFirewallRules(): Promise<{ success: boolean; mess
     return res;
 }
 
+export async function readFileContent(path: string): Promise<string> {
+    return await invoke('read_file_content', { path });
+}
+
 export async function openInExplorer(path: string): Promise<void> {
     return await invoke('open_in_explorer', { path });
 }
@@ -411,12 +372,8 @@ export async function checkServerReachability(port: number, protocol: string): P
     return await invoke('check_server_reachability', { port, protocol });
 }
 
-export async function getServerLogs(serverId: number, installPath: string): Promise<any[]> {
+export async function getServerLogs(serverId: number, installPath: string): Promise<{ server_id: number; line: string; is_stderr: boolean }[]> {
     return await invoke('get_server_logs', { serverId, installPath });
-}
-
-export async function showServerConsole(serverId: number): Promise<void> {
-    return await invoke('show_server_console', { serverId });
 }
 
 export async function debugDatabaseCheck(): Promise<string> {
@@ -500,45 +457,14 @@ export async function toggleMod(serverId: number, modId: string, enabled: boolea
     return await invoke('toggle_mod', { serverId, modId, enabled });
 }
 
-export async function toggleAllMods(serverId: number, enabled: boolean): Promise<void> {
-    return await invoke('toggle_all_mods', { serverId, enabled });
-}
-
 export interface ModValidationResult {
     valid: boolean;
     mod_id: string;
     error?: string;
 }
 
-export interface ModConfigPreview {
-    ini_section: string;
-    startup_command: string;
-    mod_count: number;
-    validation_errors: string[];
-}
-
 export async function validateModIds(modIds: string[]): Promise<ModValidationResult[]> {
     return await invoke('validate_mod_ids', { modIds });
-}
-
-export async function generateModConfig(serverId: number): Promise<ModConfigPreview> {
-    return await invoke('generate_mod_config', { serverId });
-}
-
-export async function applyModsToServer(serverId: number): Promise<ModConfigPreview> {
-    return await invoke('apply_mods_to_server', { serverId });
-}
-
-export async function getModInstallInstructions(): Promise<string[]> {
-    return await invoke('get_mod_install_instructions');
-}
-
-export async function hardcoreRetryMods(serverId: number): Promise<void> {
-    return await invoke('hardcore_retry_mods', { serverId });
-}
-
-export async function copyModsToServer(sourceServerId: number, targetServerId: number): Promise<void> {
-    return await invoke('copy_mods_to_server', { sourceServerId, targetServerId });
 }
 
 export async function checkServerModUpdates(serverId: number): Promise<ServerModUpdateReport> {
@@ -557,48 +483,6 @@ export async function pushModUpdates(
         restartServer,
         warningMinutes: warningMinutes ?? null,
     });
-}
-
-// Mod Conflict Scanner
-export interface ModConflict {
-    mod_a_id: string;
-    mod_a_name: string;
-    mod_b_id: string;
-    mod_b_name: string;
-    reason: string;
-    severity: 'critical' | 'warning' | 'info';
-}
-
-export async function checkModConflicts(serverId: number): Promise<ModConflict[]> {
-    return await invoke('check_mod_conflicts', { serverId });
-}
-
-// Modpack Export / Import
-export interface ModpackImportResult {
-    modpack_name: string;
-    total_mods: number;
-    installed_count: number;
-    skipped_count: number;
-    failed_ids: string[];
-}
-
-export async function exportModpack(serverId: number, modpackName: string): Promise<string> {
-    return await invoke('export_modpack', { serverId, modpackName });
-}
-
-export async function importModpack(serverId: number, modpackJson: string): Promise<ModpackImportResult> {
-    return await invoke('import_modpack', { serverId, modpackJson });
-}
-
-// Ban-list Sync
-export interface BanlistSyncResult {
-    new_bans_added: number;
-    total_bans: number;
-    source_url: string;
-}
-
-export async function syncBanlist(serverId: number, url: string): Promise<BanlistSyncResult> {
-    return await invoke('sync_banlist', { serverId, url });
 }
 
 // Tribe Log Viewer
@@ -713,16 +597,32 @@ export async function saveConfig(serverId: number, configType: string, content: 
 // Backup Commands
 // ============================================================================
 
-export async function createBackup(serverId: number, backupType: 'auto' | 'manual' | 'pre-update'): Promise<Backup> {
-    return await invoke('create_backup', { serverId, backupType });
+export interface BackupOptions {
+    includeConfigs: boolean;
+    includeMods: boolean;
+    includeSaves: boolean;
+    includeCluster: boolean;
+    compressionLevel: number; // 0-9
+}
+
+export async function createBackup(serverId: number, backupType: 'auto' | 'manual' | 'pre-update', options?: BackupOptions): Promise<Backup> {
+    return await invoke('create_backup', { serverId, backupType, options });
 }
 
 export async function getBackups(serverId: number): Promise<Backup[]> {
     return await invoke('get_backups', { serverId });
 }
 
-export async function restoreBackup(backupId: number): Promise<void> {
-    return await invoke('restore_backup', { backupId });
+export interface RestoreOptions {
+    restoreConfigs: boolean;
+    restoreSaves: boolean;
+    stopServerFirst: boolean;
+    restartAfter: boolean;
+}
+
+/** Refused while the server runs. The backend first saves a protected "Pre-Restore Rollback" backup. */
+export async function restoreBackup(backupId: number, options?: RestoreOptions): Promise<void> {
+    return await invoke('restore_backup', { backupId, options });
 }
 
 export async function deleteBackup(backupId: number): Promise<void> {
@@ -737,19 +637,30 @@ export async function getBackupContents(backupId: number): Promise<string[]> {
     return await invoke('get_backup_contents', { backupId });
 }
 
+export async function getBackupPolicy(serverId: number): Promise<BackupPolicy> {
+    return await invoke('get_backup_policy', { serverId });
+}
+
+export async function saveBackupPolicy(policy: BackupPolicy): Promise<void> {
+    return await invoke('save_backup_policy', { policy });
+}
+
+/** Applies the retention limits now; returns the deleted file paths. */
+export async function cleanupOldBackups(serverId: number): Promise<string[]> {
+    return await invoke('cleanup_old_backups', { serverId });
+}
+
+export async function updateBackupLabel(backupId: number, label: string | null): Promise<void> {
+    return await invoke('update_backup_label', { backupId, label });
+}
+
+export async function toggleBackupProtection(backupId: number, isProtected: boolean): Promise<void> {
+    return await invoke('toggle_backup_protection', { backupId, isProtected });
+}
+
 // ============================================================================
 // Cluster Commands
 // ============================================================================
-
-export interface DiscoveredClusterFolder {
-    name: string;
-    path: string;
-    exists_in_db: boolean;
-}
-
-export async function scanExistingClusters(searchRoot?: string): Promise<DiscoveredClusterFolder[]> {
-    return await invoke('scan_existing_clusters', { searchRoot: searchRoot || null });
-}
 
 export async function createCluster(name: string, serverIds: number[], clusterPath?: string, clusterIdString?: string, autoLinkExisting?: boolean): Promise<Cluster> {
     return await invoke('create_cluster', { name, serverIds, clusterPath: clusterPath || null, clusterIdString: clusterIdString || null, autoLinkExisting: autoLinkExisting || false });
@@ -773,10 +684,6 @@ export async function addServerToCluster(clusterId: number, serverId: number): P
 
 export async function removeServerFromCluster(clusterId: number, serverId: number): Promise<void> {
     return await invoke('remove_server_from_cluster', { clusterId, serverId });
-}
-
-export async function validateClusterPath(path: string): Promise<{ valid: boolean; error?: string }> {
-    return await invoke('validate_cluster_path', { path });
 }
 
 export async function getClusterStatus(clusterId: number): Promise<ClusterStatus> {
@@ -842,158 +749,12 @@ export async function testMysqlConnection(host: string, port: number): Promise<b
     return await invoke('test_mysql_connection', { host, port });
 }
 
-export interface ClusterValidationIssue {
-    server_id: number;
-    server_name: string;
-    level: 'error' | 'warning';
-    message: string;
-}
-
-export interface ClusterValidationResult {
-    cluster_id: number;
-    cluster_name: string;
-    cluster_path: string;
-    issues: ClusterValidationIssue[];
-}
-
-export async function validateClusterConfiguration(clusterId: number): Promise<ClusterValidationResult> {
-    return await invoke('validate_cluster_configuration', { clusterId });
-}
-
 // ============================================================================
 // Discord Bridge Commands
 // ============================================================================
 
-export interface DiscordBridgeConfig {
-    cluster_id: number;
-    enabled: boolean;
-    bot_token: string;
-    guild_id: string;
-    channel_id: string;
-    admin_channel_id: string;
-    admin_role_ids: string[];
-    moderator_role_ids: string[];
-    game_to_discord: boolean;
-    discord_to_game: boolean;
-    server_list_enabled: boolean;
-    server_list_channel_id: string;
-    server_list_message_id: string;
-    player_list_enabled: boolean;
-    player_list_channel_id: string;
-    player_list_message_id: string;
-    show_tribe_names: boolean;
-    show_playtime: boolean;
-    notifications_channel_id?: string;
-    notify_player_join_leave?: boolean;
-    notify_server_crashes?: boolean;
-    notify_server_recovery?: boolean;
-    notify_scheduled_restarts?: boolean;
-    notify_backup_completion?: boolean;
-    notify_performance_alerts?: boolean;
-    notify_mod_watchdog?: boolean;
-    notify_anti_cheat?: boolean;
-    status_update_interval?: number;
-}
-
-export async function saveDiscordBridgeConfig(config: DiscordBridgeConfig): Promise<void> {
-    return await invoke('save_discord_bridge_config', { config });
-}
-
-export async function getDiscordBridgeConfig(clusterId: number): Promise<DiscordBridgeConfig | null> {
-    return await invoke('get_discord_bridge_config', { clusterId });
-}
-
-export async function testDiscordConnection(botToken: string, channelId: string): Promise<string> {
-    return await invoke('test_discord_bridge_connection', { botToken, channelId }); // Use correct backend command name
-}
-
-export async function generateBotInviteUrl(botToken: string): Promise<string> {
-    return await invoke('generate_bot_invite_url', { botToken });
-}
-
-export async function startDiscordBridge(): Promise<void> {
-    return await invoke('start_discord_bridge');
-}
-
-export async function stopDiscordBridge(): Promise<void> {
-    return await invoke('stop_discord_bridge');
-}
-
 export async function sendDiscordStatusUpdate(): Promise<void> {
     return await invoke('send_discord_status_update');
-}
-
-export interface DiscordPlayerLink {
-    discord_user_id: string;
-    steam_id: string;
-    player_name?: string;
-    cluster_id: number;
-    linked_at: string;
-    verified: boolean;
-}
-
-export async function getDiscordPlayerLinks(clusterId?: number): Promise<DiscordPlayerLink[]> {
-    return await invoke('get_discord_player_links', { clusterId: clusterId || null });
-}
-
-export async function unlinkDiscordPlayer(discordUserId: string): Promise<void> {
-    return await invoke('unlink_discord_player', { discordUserId });
-}
-
-export interface DiscordAuditLogEntry {
-    id: number;
-    discordUserId: string;
-    discordUsername: string;
-    guildId: string;
-    serverId: number | null;
-    actionType: string;
-    details: string | null;
-    result: string;
-    errorMessage: string | null;
-    createdAt: string;
-}
-
-export async function getDiscordAuditLogs(limit?: number): Promise<DiscordAuditLogEntry[]> {
-    return await invoke('get_discord_audit_logs', { limit: limit || null });
-}
-
-export async function clearDiscordAuditLogs(): Promise<void> {
-    return await invoke('clear_discord_audit_logs');
-}
-
-export interface DiscordDiagnosticsInfo {
-    isRunning: boolean;
-    gatewayConnected: boolean;
-    commandsProcessed: number;
-    uptimeSeconds: number;
-    guildId: string;
-    statusChannelId: string;
-    playerChannelId: string;
-    crossChatChannelId: string;
-    alertsChannelId: string;
-    adminChannelId: string;
-    pendingActionsCount: number;
-    linkedPlayersCount: number;
-}
-
-export async function getDiscordDiagnostics(clusterId: number): Promise<DiscordDiagnosticsInfo> {
-    return await invoke('get_discord_diagnostics', { clusterId });
-}
-
-export async function triggerDiscordSetup(clusterId: number, guildId: string): Promise<Record<string, unknown>> {
-    return await invoke('trigger_discord_setup', { clusterId, guildId });
-}
-
-export async function refreshDiscordDashboard(clusterId?: number): Promise<void> {
-    return await invoke('refresh_discord_dashboard', { clusterId: clusterId || null });
-}
-
-export async function getDiscordRateLimitConfig(clusterId: number): Promise<[number, number] | null> {
-    return await invoke('get_discord_rate_limit_config', { clusterId });
-}
-
-export async function setDiscordRateLimitConfig(clusterId: number, maxMessagesPerWindow: number, windowSeconds: number): Promise<void> {
-    return await invoke('set_discord_rate_limit_config', { clusterId, maxMessagesPerWindow, windowSeconds });
 }
 
 export interface ServerHealthInfo {
@@ -1034,8 +795,6 @@ export async function getDiscordBridgeStatus(clusterId: number): Promise<any> {
     return await invoke('get_discord_bridge_status', { clusterId });
 }
 
-
-
 // ============================================================================
 
 export async function getPlayerStats(steamId: string): Promise<PlayerStats> {
@@ -1062,16 +821,6 @@ export async function setPlayerBan(steamId: string, banned: boolean): Promise<vo
     return await invoke('set_player_ban', { steamId, banned });
 }
 
-export async function searchPlayers(query: string): Promise<PlayerStats[]> {
-    return await invoke('search_players', { query });
-}
-
-// ============================================================================
-// Plugin Commands
-// ============================================================================
-
-import type { PluginInfo, PluginScanResult } from '../types';
-
 // ============================================================================
 // Plugin Commands
 // ============================================================================
@@ -1084,51 +833,9 @@ export async function checkAsaApiInstalled(serverId: number): Promise<boolean> {
     return await invoke('check_asa_api_installed', { serverId });
 }
 
-export async function installAsaApi(serverId: number): Promise<string> {
-    return await invoke('install_asa_api', { serverId });
-}
-
 export async function getPluginDirectory(serverId: number): Promise<string> {
     return await invoke('get_plugin_directory', { serverId });
 }
-
-export async function selectPluginArchive(): Promise<string | null> {
-    return await invoke('select_plugin_zip');
-}
-
-export async function importPluginArchive(serverId: number, archivePath: string): Promise<PluginInfo> {
-    return await invoke('import_plugin_archive', { serverId, archivePath });
-}
-
-export async function scanPlugins(serverId: number): Promise<PluginScanResult> {
-    return await invoke('scan_plugins', { serverId });
-}
-
-export async function uninstallPlugin(serverId: number, pluginId: string): Promise<void> {
-    return await invoke('uninstall_plugin', { serverId, pluginId });
-}
-
-export async function togglePlugin(serverId: number, folderName: string, enabled: boolean): Promise<void> {
-    return await invoke('toggle_plugin', { serverId, folderName, enabled });
-}
-
-export async function setAllPluginsEnabled(serverId: number, enabled: boolean): Promise<void> {
-    return await invoke('set_all_plugins_enabled', { serverId, enabled });
-}
-
-export async function openPluginFolder(serverId: number): Promise<void> {
-    return await invoke('open_plugin_folder', { serverId });
-}
-
-export async function createDefaultPlugin(serverId: number): Promise<PluginInfo> {
-    return await invoke('create_default_plugin', { serverId });
-}
-
-export async function toggleApiLoader(serverId: number, enabled: boolean): Promise<void> {
-    return await invoke('toggle_api_loader', { serverId, enabled });
-}
-
-
 
 // ============================================================================
 // Optimization Commands
@@ -1149,49 +856,6 @@ export async function toggleEcoMode(enable: boolean): Promise<void> {
 // ============================================================================
 // Anti-Cheat Commands
 // ============================================================================
-
-export interface AntiCheatConfig {
-    enabled: boolean;
-    sensitivity: number;
-    actions: {
-        log_only: boolean;
-        kick_enabled: boolean;
-        ban_enabled: boolean;
-        discord_alert: boolean;
-    };
-    mesh_protection: {
-        enabled: boolean;
-        threshold: number;
-        notify_player: boolean;
-    };
-    command_protection: {
-        enabled: boolean;
-        blacklisted_commands: string[];
-        whitelist_admin_ids: string[];
-    };
-}
-
-export interface ViolationEvent {
-    server_id: number;
-    player_name: string;
-    steam_id: string;
-    violation_type: string;
-    severity: number;
-    details: string;
-    timestamp: number;
-}
-
-export async function getAntiCheatConfig(serverId: number): Promise<AntiCheatConfig> {
-    return await invoke('get_anti_cheat_config', { serverId });
-}
-
-export async function saveAntiCheatConfig(serverId: number, config: AntiCheatConfig): Promise<void> {
-    return await invoke('save_anti_cheat_config', { serverId, config });
-}
-
-export async function getAntiCheatLogs(serverId: number, limit: number = 50): Promise<ViolationEvent[]> {
-    return await invoke('get_anti_cheat_logs', { serverId, limit });
-}
 
 // ============================================================================
 // Scheduler Settings
@@ -1240,28 +904,6 @@ export async function getScheduledTasks(serverId: number): Promise<ScheduledTask
     return await invoke('get_scheduled_tasks', { serverId });
 }
 
-export async function createScheduledTask(
-    serverId: number,
-    taskName: string | null,
-    taskType: string,
-    cronExpression: string,
-    command: string | null,
-    message: string | null,
-    preWarningMinutes: number
-): Promise<void> {
-    return await invoke('create_scheduled_task', {
-        request: {
-            serverId,
-            taskName,
-            taskType,
-            cronExpression,
-            command,
-            message,
-            preWarningMinutes,
-        }
-    });
-}
-
 export async function toggleScheduledTask(taskId: number, enabled: boolean): Promise<void> {
     return await invoke('toggle_scheduled_task', { taskId, enabled });
 }
@@ -1282,79 +924,17 @@ export async function setAutoStartConfig(config: any): Promise<void> {
     return await invoke('set_auto_start_config', { config });
 }
 
-export async function setServerStartupConfig(serverId: number, delay: number, priority: number): Promise<void> {
-    return await invoke('set_server_startup_config', { serverId, delay, priority });
-}
-
 // --- ASE Cluster Commands ---
-
-export async function createAseCluster(name: string, serverIds: number[], clusterDir?: string): Promise<Cluster> {
-    return await invoke('create_ase_cluster', { name, serverIds, clusterDir: clusterDir || null });
-}
-
-export async function getAseClusters(): Promise<Cluster[]> {
-    return await invoke('get_ase_clusters');
-}
-
-export async function deleteAseCluster(clusterId: number): Promise<void> {
-    return await invoke('delete_ase_cluster', { clusterId });
-}
-
-export async function updateAseCluster(clusterId: number, name?: string, newPath?: string, moveData?: boolean): Promise<void> {
-    return await invoke('update_ase_cluster', { clusterId, name: name || null, newPath: newPath || null, moveData: moveData || false });
-}
-
-export async function addServerToAseCluster(clusterId: number, serverId: number): Promise<void> {
-    return await invoke('add_ase_server_to_cluster', { clusterId, serverId });
-}
-
-export async function removeServerFromAseCluster(clusterId: number, serverId: number): Promise<void> {
-    return await invoke('remove_ase_server_from_cluster', { clusterId, serverId });
-}
 
 export async function getAseClusterStatus(clusterId: number): Promise<ClusterStatus> {
     return await invoke('get_ase_cluster_status', { clusterId });
-}
-
-export async function startAseCluster(clusterId: number): Promise<void> {
-    return await invoke('start_ase_cluster', { clusterId });
-}
-
-export async function stopAseCluster(clusterId: number): Promise<void> {
-    return await invoke('stop_ase_cluster', { clusterId });
 }
 
 export async function restartAseCluster(clusterId: number): Promise<void> {
     return await invoke('restart_ase_cluster', { clusterId });
 }
 
-export async function toggleAseClusterCrossChat(clusterId: number, enabled: boolean): Promise<void> {
-    return await invoke('toggle_ase_cluster_cross_chat', { clusterId, enabled });
-}
-
-export async function getAseClusterCrossChatStatus(clusterId: number): Promise<boolean> {
-    return await invoke('get_ase_cluster_cross_chat_status', { clusterId });
-}
-
-export async function validateAseClusterConfiguration(clusterId: number): Promise<ClusterValidationResult> {
-    return await invoke('validate_ase_cluster_configuration', { clusterId });
-}
-
-
-
 // --- ASE Discord Bridge ---
-export async function saveAseDiscordBridgeConfig(config: DiscordBridgeConfig): Promise<void> {
-    return await invoke('save_ase_discord_bridge_config', { config });
-}
-
-export async function getAseDiscordBridgeConfig(clusterId: number): Promise<DiscordBridgeConfig | null> {
-    return await invoke('get_ase_discord_bridge_config', { clusterId });
-}
-
-export async function testAseDiscordBridgeConnection(botToken: string, channelId: string): Promise<boolean> {
-    return await invoke('test_ase_discord_bridge_connection', { botToken, channelId });
-}
-
 export async function startAseDiscordBridge(): Promise<void> {
     return await invoke('start_ase_discord_bridge');
 }
@@ -1501,29 +1081,6 @@ export async function exportServerProfiles(
     return JSON.stringify(bundle, null, 2);
 }
 
-export async function saveProfilesToFile(jsonContent: string, defaultFilename: string = 'ark_server_profiles.json'): Promise<boolean> {
-    try {
-        const filePath = await saveFileDialog('Save Server Profiles', defaultFilename, ['json']);
-        if (filePath) {
-            await writeFileContent(filePath, jsonContent);
-            return true;
-        }
-        return false;
-    } catch (err) {
-        console.warn('Native save dialog failed or cancelled, fallback to browser download:', err);
-        const blob = new Blob([jsonContent], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = defaultFilename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        return true;
-    }
-}
-
 export async function exportServerInstanceProfile(server: Server): Promise<string> {
     return exportServerProfiles([server], {
         includeConfig: true,
@@ -1547,25 +1104,54 @@ export async function cancelInstallation(
     });
 }
 
-// RCON Commands
-export async function rconBroadcast(serverId: number, message: string): Promise<string> {
+// RCON Commands. They connect on their own when the server is running.
+export interface RconResponse {
+    success: boolean;
+    message: string;
+    data: string | null;
+}
+
+export interface RconPlayer {
+    id: number;
+    name: string;
+    steamId: string;
+}
+
+export async function rconBroadcast(serverId: number, message: string): Promise<RconResponse> {
     return await invoke('rcon_broadcast', { serverId, message });
 }
 
-export async function rconCommand(serverId: number, command: string): Promise<string> {
+export async function rconCommand(serverId: number, command: string): Promise<RconResponse> {
     return await invoke('rcon_send_command', { serverId, command });
 }
 
-// Crash Doctor & Map Recovery
-export async function diagnoseServerCrash(serverId: number): Promise<import('../types').CrashDiagnosisReport> {
-    return await invoke('diagnose_server_crash', { serverId });
+export async function rconGetPlayers(serverId: number): Promise<RconPlayer[]> {
+    return await invoke('rcon_get_players', { serverId });
 }
 
-export async function repairAndRecoverServer(
-    serverId: number,
-    options?: import('../types').ServerRepairOptions
-): Promise<string> {
-    return await invoke('repair_and_recover_server', { serverId, options });
+export async function rconKickPlayer(serverId: number, steamId: string): Promise<RconResponse> {
+    return await invoke('rcon_kick_player', { serverId, steamId });
+}
+
+export async function rconBanPlayer(serverId: number, steamId: string): Promise<RconResponse> {
+    return await invoke('rcon_ban_player', { serverId, steamId });
+}
+
+export async function rconUnbanPlayer(serverId: number, steamId: string): Promise<RconResponse> {
+    return await invoke('rcon_unban_player', { serverId, steamId });
+}
+
+export async function rconMessagePlayer(serverId: number, steamId: string, message: string): Promise<RconResponse> {
+    return await invoke('rcon_message_player', { serverId, steamId, message });
+}
+
+// Tails ShooterGame.log and emits each new line as a `server_log_line` event.
+export async function startLogStream(serverId: number): Promise<void> {
+    return await invoke('start_log_stream', { serverId });
+}
+
+export async function stopLogStream(serverId: number): Promise<void> {
+    return await invoke('stop_log_stream', { serverId });
 }
 
 // Official Maps Auto-Sync Commands
@@ -1579,5 +1165,55 @@ export async function syncOfficialMaps(
     return await invoke('sync_official_maps', { force });
 }
 
+// Cluster view: per-process health, player counts and world save
+export interface ServerHealth {
+    serverId: number;
+    isAlive: boolean;
+    crashCount: number;
+    memoryMb: number;
+    cpuPercent: number;
+}
 
+export async function getAllServerHealth(): Promise<ServerHealth[]> {
+    return await invoke('get_all_server_health');
+}
 
+/** Player count per server id (the keys arrive as strings). */
+export async function getPlayerCounts(): Promise<Record<string, number>> {
+    return await invoke('get_player_counts');
+}
+
+export async function rconSaveWorld(serverId: number): Promise<{ success: boolean; message: string }> {
+    return await invoke('rcon_save_world', { serverId });
+}
+export async function getServerHealth(serverId: number): Promise<ServerHealth | null> {
+    return await invoke('get_server_health', { serverId });
+}
+
+export interface ServerVisibility {
+    /** uninstalled | stopped | starting | online */
+    status: string;
+    /** unavailable | lan | global */
+    availability: string;
+    localIp: string;
+    publicIp: string | null;
+    queryPort: number;
+}
+
+export async function getServerVisibility(serverId: number): Promise<ServerVisibility> {
+    return await invoke('get_server_visibility_status', { serverId, serverType: 'ASA' });
+}
+
+/** Copies an INI to the server's config backup folder and returns the copy's file name. */
+export async function backupConfig(serverId: number, configType: string): Promise<string> {
+    return await invoke('backup_config', { serverId, configType });
+}
+
+/** Config backup file names, newest first. */
+export async function listConfigBackups(serverId: number, configType: string): Promise<string[]> {
+    return await invoke('list_config_backups', { serverId, configType });
+}
+
+export async function restoreConfig(serverId: number, configType: string, backupFilename: string): Promise<void> {
+    return await invoke('restore_config', { serverId, configType, backupFilename });
+}

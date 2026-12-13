@@ -14,6 +14,7 @@ import {
     arePathsIdentical,
     isCaseOnlyPathChange,
     isSameDriveOrVolume,
+    logLevel,
 } from '../helpers';
 
 describe('helpers utility functions', () => {
@@ -25,6 +26,9 @@ describe('helpers utility functions', () => {
         it('should resolve tailwind class conflicts correctly', () => {
             expect(cn('p-4', 'p-2')).toBe('p-2');
             expect(cn('text-red-500', 'text-blue-500')).toBe('text-blue-500');
+            // Custom font sizes must not be mistaken for text colors
+            expect(cn('text-body text-ink', 'text-canvas')).toBe('text-body text-canvas');
+            expect(cn('text-body', 'text-small')).toBe('text-small');
         });
 
         it('should handle conditional falsy values', () => {
@@ -141,5 +145,13 @@ describe('helpers utility functions', () => {
             expect(isSameDriveOrVolume('E:\\Servers\\server1', 'e:\\ASA\\TheIsland')).toBe(true);
             expect(isSameDriveOrVolume('E:\\Servers\\server1', 'D:\\ASA\\TheIsland')).toBe(false);
         });
+    });
+
+    it('logLevel classifies log lines by severity', () => {
+        expect(logLevel('[2026.12.11-10.00.00:000][  1]Fatal error!')).toBe('error');
+        expect(logLevel('LogNet: Connection failed')).toBe('error');
+        expect(logLevel('Warning: mod 1234 missing')).toBe('warn');
+        expect(logLevel('Server: "Ragnarok" has successfully started!')).toBe('info');
+        expect(logLevel('Errorless shutdown')).toBe('info');
     });
 });

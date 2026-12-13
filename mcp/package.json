@@ -1,0 +1,17 @@
+{
+  "name": "ark-server-manager-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server that controls ARK Server Manager through its local API",
+  "bin": {
+    "ark-server-manager-mcp": "server.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

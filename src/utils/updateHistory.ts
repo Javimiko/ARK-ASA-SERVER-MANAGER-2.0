@@ -125,11 +125,6 @@ export function skipVersion(version: string): void {
     }
 }
 
-// Clear skipped versions
-export function clearSkippedVersions(): void {
-    setUpdateSettings({ skippedVersions: [] });
-}
-
 // Compare two semver version strings (e.g., "2.3.4" vs "2.3.1")
 // Returns: positive if a > b, negative if a < b, 0 if equal
 function compareVersions(a: string, b: string): number {
@@ -153,52 +148,8 @@ export function pruneSkippedVersions(currentVersion: string): void {
     }
 }
 
-// Full reset of update cache — clears all settings and history
-export function resetUpdateCache(): void {
-    localStorage.removeItem(HISTORY_KEY);
-    localStorage.removeItem(SETTINGS_KEY);
-}
-
 // Get GitHub releases URL for manual rollback
 export function getReleasesUrl(): string {
     return 'https://github.com/sanjay-m6/ARK-ASA-SERVER-MANAGER-2.0/releases';
 }
 
-// Format relative time for display
-export function formatRelativeTime(dateString: string): string {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-
-    const minutes = Math.floor(diffMs / 60000);
-    const hours = Math.floor(diffMs / 3600000);
-    const days = Math.floor(diffMs / 86400000);
-
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    if (days < 7) return `${days}d ago`;
-
-    return date.toLocaleDateString();
-}
-
-// Track the current version on application start
-export function trackCurrentVersion(version: string): void {
-    if (!version) return;
-    const history = getUpdateHistory();
-    const exists = history.some(entry => entry.version === version && entry.action === 'installed');
-    if (!exists) {
-        addUpdateHistory({
-            version,
-            action: 'installed',
-            previousVersion: history.length > 0 ? history[0].version : undefined,
-        });
-    }
-}
-
-// Remove an entry from the update history by ID
-export function removeHistoryEntry(id: string): void {
-    const history = getUpdateHistory();
-    const updatedHistory = history.filter(entry => entry.id !== id);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory));
-}

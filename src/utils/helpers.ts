@@ -1,5 +1,10 @@
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+// Teach tailwind-merge the custom font sizes, otherwise `text-body` is taken for a color and dropped.
+const twMerge = extendTailwindMerge({
+    extend: { classGroups: { 'font-size': [{ text: ['tiny', 'small', 'body'] }] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -216,4 +221,12 @@ export function isSameDriveOrVolume(a: string, b: string): boolean {
         return driveA[1] === driveB[1];
     }
     return !driveA && !driveB;
+}
+
+// Rough severity of a ShooterGame.log line, used only to colour the console.
+export function logLevel(line: string): 'error' | 'warn' | 'info' {
+    const l = line.toLowerCase();
+    if (/\b(error|fatal|exception|crash(ed)?|failed)\b/.test(l)) return 'error';
+    if (/\bwarn(ing)?\b/.test(l)) return 'warn';
+    return 'info';
 }

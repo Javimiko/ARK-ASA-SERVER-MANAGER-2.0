@@ -139,3 +139,14 @@ export function allocateNextAvailablePorts(
         rconPort
     };
 }
+
+/** Names of the servers that already use any of these ports. Sharing is fine for servers never run at the same time. */
+export function serversUsingPorts(
+    ports: ServerPortConfig,
+    servers: { name: string; ports: ServerPortConfig }[],
+): string[] {
+    const wanted = new Set([ports.gamePort, ports.queryPort, ports.rconPort]);
+    return servers
+        .filter((s) => [s.ports.gamePort, s.ports.queryPort, s.ports.rconPort].some((p) => wanted.has(p)))
+        .map((s) => s.name);
+}

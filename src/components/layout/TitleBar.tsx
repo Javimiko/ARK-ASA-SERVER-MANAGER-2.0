@@ -3,73 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { getVersion } from '@tauri-apps/api/app';
 import { exit } from '@tauri-apps/plugin-process';
-import { Minus, Square, Minimize2, X, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useGameStore } from '../../stores/gameStore';
-import { useServerStore } from '../../stores/serverStore';
-import asaLogo from '../../assets/ASA.png';
-import aseLogo from '../../assets/ASE.png';
+import { Minus, Square, Copy, X } from 'lucide-react';
 import CloseAppModal from '../modals/CloseAppModal';
 import AppUpdateModal from '../modals/AppUpdateModal';
+import { cn } from '../../utils/helpers';
 
-// Apple-inspired spring curves
-const appleSpring = { type: 'spring' as const, stiffness: 500, damping: 30, mass: 0.8 };
-
-
-function LiveClock() {
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setInterval>;
-
-    const startClock = () => {
-      setCurrentTime(new Date());
-      timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    };
-
-    const stopClock = () => {
-      clearInterval(timer);
-    };
-
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        startClock();
-      } else {
-        stopClock();
-      }
-    };
-
-    startClock();
-    document.addEventListener('visibilitychange', onVisibility);
-
-    return () => {
-      stopClock();
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, []);
-
-  return (
-    <div className="flex items-center text-sm font-medium text-[var(--text-primary)] tracking-wide">
-      {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
-    </div>
-  );
-}
+// Windows-style caption button (46x36, like native windows).
+const CAPTION = 'inline-flex h-9 w-[46px] items-center justify-center text-ink-dim transition-colors hover:bg-raised hover:text-ink';
 
 export default function TitleBar() {
   const { t } = useTranslation();
-  const { activeGame } = useGameStore();
-  const { servers } = useServerStore();
-  const isASE = activeGame === 'ASE';
   const [isMaximized, setIsMaximized] = useState(false);
   const [appVersion, setAppVersion] = useState('');
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
 
   const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
   const appWindow = isTauri ? getCurrentWindow() : null;
-
-  // Server stats
-  const runningServers = servers.filter((s) => s.status === 'running' || s.status === 'online').length;
-  const totalServers = servers.length;
 
   useEffect(() => {
     if (!appWindow) return;
@@ -100,7 +50,6 @@ export default function TitleBar() {
     };
   }, [appWindow]);
 
-  // App version
   useEffect(() => {
     getVersion().then((v) => setAppVersion(v)).catch(() => setAppVersion(''));
   }, []);
@@ -135,15 +84,13 @@ export default function TitleBar() {
     }
   }, [appWindow]);
 
-  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
-
   // Intercept window close requested event safely
   useEffect(() => {
     if (!appWindow) return;
     let isMounted = true;
     let unlistenCloseFn: (() => void) | null = null;
 
-    appWindow.onCloseRequested(async (event: any) => {
+    appWindow.onCloseRequested(async (event) => {
       const remember = localStorage.getItem('rememberCloseAction') === 'true';
       const pref = localStorage.getItem('closeActionPreference');
 
@@ -151,7 +98,7 @@ export default function TitleBar() {
         event.preventDefault();
         try {
           await appWindow.hide();
-        } catch (e) {
+        } catch {
           await appWindow.minimize();
         }
       } else if (remember && pref === 'exit') {
@@ -183,13 +130,13 @@ export default function TitleBar() {
     if (remember && pref === 'tray') {
       try {
         if (appWindow) await appWindow.hide();
-      } catch (err) {
+      } catch {
         if (appWindow) await appWindow.minimize();
       }
     } else if (remember && pref === 'exit') {
       try {
         await exit(0);
-      } catch (err) {
+      } catch {
         if (appWindow) await appWindow.destroy();
       }
     } else {
@@ -197,143 +144,51 @@ export default function TitleBar() {
     }
   }, [appWindow]);
 
-
-
   return (
-    <div
+    <header
       data-tauri-drag-region
-      className="relative flex items-center justify-between w-full h-14 bg-[var(--surface)] text-[var(--text-primary)] border-b border-[var(--border)] shadow-sm overflow-hidden select-none z-50 shrink-0 cursor-default transition-colors duration-300"
+      className="shell flex h-9 w-full shrink-0 select-none items-center justify-between border-b border-line bg-canvas font-ui text-small text-ink"
     >
-      {/* ═══ LEFT: Logo + App Title + Meta ═══ */}
-      <div className="flex items-center gap-3 pl-4 pointer-events-none z-10">
-        {/* Logo container */}
-        <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-[var(--surface-hover)] shadow-sm border border-[var(--border)]">
-          <img
-            src={isASE ? aseLogo : asaLogo}
-            alt="Logo"
-            className="w-6 h-6 object-contain relative z-10"
-          />
-        </div>
-
-        {/* Title */}
-        <span className="text-sm font-bold text-[var(--text-primary)] tracking-wide ml-1">
-          ARK Server Manager
-        </span>
-
-        {/* Badges */}
-        <div className="flex items-center gap-1.5 ml-2 pointer-events-auto">
-          {appVersion && (
-            <button
-              onClick={() => setIsUpdateModalOpen(true)}
-              className="text-[9px] font-mono font-medium text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1 cursor-pointer transition-all"
-              title={t('titleBar.checkUpdatesTooltip', 'Click to check for application updates')}
-            >
-              <Sparkles className="w-2.5 h-2.5 text-amber-400" />
-              v{appVersion} ({t('titleBar.checkUpdates', 'Check Updates')})
-            </button>
-          )}
-          <span className="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--surface-hover)] border border-[var(--border)] px-1.5 py-0.5 rounded-full shadow-sm">
-            {isASE ? 'ASE' : 'ASA'}
-          </span>
-        </div>
+      <div data-tauri-drag-region className="flex items-center gap-3 pl-3">
+        <span data-tauri-drag-region className="font-semibold">ARK Server Manager</span>
+        {appVersion && (
+          <button
+            type="button"
+            onClick={() => setIsUpdateModalOpen(true)}
+            className="rounded px-1.5 py-0.5 font-code tabular-nums text-ink-dim transition-colors hover:bg-raised hover:text-ink"
+            title={t('titleBar.checkUpdatesTooltip', 'Click to check for application updates')}
+          >
+            v{appVersion}
+          </button>
+        )}
       </div>
 
-      {/* ═══ RIGHT: Status + Clock + Controls ═══ */}
-      <div className="flex items-center gap-4 pr-3 z-10 h-full">
-        {/* Game Server Status Badge */}
-        <div 
-          title={
-            runningServers > 0
-              ? t('titleBar.statusOnlineTooltip', { defaultValue: 'Game Server Status: {{count}} active server instance(s) running', count: runningServers })
-              : totalServers > 0
-              ? t('titleBar.statusStandbyTooltip', { defaultValue: 'Game Server Status: All {{count}} configured servers are currently stopped (Standby)', count: totalServers })
-              : t('titleBar.statusOfflineTooltip', 'Game Server Status: No game servers created or running currently (Offline)')
-          }
-          className={`flex items-center gap-2 px-2.5 py-1 rounded-full border shadow-sm transition-all cursor-help ${
-            runningServers > 0
-              ? 'bg-emerald-500/10 border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
-              : totalServers > 0
-              ? 'bg-amber-500/10 border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.1)]'
-              : 'bg-slate-500/10 border-slate-500/20'
-          }`}
+      <div className="flex h-full">
+        <button type="button" onClick={handleMinimize} className={CAPTION} aria-label={t('titleBar.minimize', 'Minimize')} title={t('titleBar.minimize', 'Minimize')}>
+          <Minus aria-hidden className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleMaximizeToggle}
+          className={CAPTION}
+          aria-label={isMaximized ? t('titleBar.restoreDown', 'Restore Down') : t('titleBar.maximize', 'Maximize')}
+          title={isMaximized ? t('titleBar.restoreDown', 'Restore Down') : t('titleBar.maximize', 'Maximize')}
         >
-          <div className="relative flex items-center justify-center w-2 h-2">
-            {runningServers > 0 && <div className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-50" />}
-            <div className={`w-1.5 h-1.5 rounded-full ${
-              runningServers > 0 ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]' : totalServers > 0 ? 'bg-amber-400' : 'bg-slate-400'
-            }`} />
-          </div>
-          <span className={`text-[10px] font-bold tracking-wider ${
-            runningServers > 0 ? 'text-emerald-400' : totalServers > 0 ? 'text-amber-400' : 'text-slate-400'
-          }`}>
-            {runningServers > 0 ? t('titleBar.serversOnline', 'SERVERS: ONLINE') : totalServers > 0 ? t('titleBar.serversStandby', 'SERVERS: STANDBY') : t('titleBar.serversOffline', 'SERVERS: OFFLINE')}
-          </span>
-        </div>
-
-        <div className="w-px h-5 bg-[var(--border)]" />
-
-        {/* Clock */}
-        <LiveClock />
-
-        {/* Window Controls Pill */}
-        <div
-          className="flex items-center gap-2 px-2.5 py-1.5 ml-2 rounded-full bg-[var(--surface-hover)] border border-[var(--border)] shadow-inner cursor-default"
-          data-tauri-drag-region="false"
-          style={{ WebkitAppRegion: 'no-drag', AppRegion: 'no-drag' } as React.CSSProperties}
+          {isMaximized ? <Copy aria-hidden className="size-3.5 -scale-x-100" /> : <Square aria-hidden className="size-3.5" />}
+        </button>
+        <button
+          type="button"
+          onClick={handleClose}
+          className={cn(CAPTION, 'hover:bg-[#C42B1C] hover:text-white')}
+          aria-label={t('titleBar.close', 'Close')}
+          title={t('titleBar.close', 'Close')}
         >
-          {/* Minimize */}
-          <motion.button
-            onClick={handleMinimize}
-            data-tauri-drag-region="false"
-            style={{ WebkitAppRegion: 'no-drag', AppRegion: 'no-drag' } as React.CSSProperties}
-            className="relative flex items-center justify-center w-6 h-6 rounded-full border border-yellow-500/40 bg-yellow-500/10 text-yellow-500 shadow-[0_0_12px_rgba(234,179,8,0.3)] transition-all hover:bg-yellow-500/20 hover:shadow-[0_0_15px_rgba(234,179,8,0.5)] focus:outline-none cursor-pointer"
-            title={t('titleBar.minimize', 'Minimize')}
-            whileTap={{ scale: 0.85 }}
-            transition={appleSpring}
-          >
-            <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
-          </motion.button>
-
-          {/* Maximize */}
-          <motion.button
-            onClick={handleMaximizeToggle}
-            data-tauri-drag-region="false"
-            style={{ WebkitAppRegion: 'no-drag', AppRegion: 'no-drag' } as React.CSSProperties}
-            className="relative flex items-center justify-center w-6 h-6 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.3)] transition-all hover:bg-emerald-500/20 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] focus:outline-none cursor-pointer"
-            title={isMaximized ? t('titleBar.restoreDown', 'Restore Down') : t('titleBar.maximize', 'Maximize')}
-            whileTap={{ scale: 0.85 }}
-            transition={appleSpring}
-          >
-            {isMaximized ? (
-              <Minimize2 className="w-3 h-3 stroke-[2.5]" />
-            ) : (
-              <Square className="w-3 h-3 stroke-[2.5]" />
-            )}
-          </motion.button>
-
-          {/* Close */}
-          <motion.button
-            onClick={handleClose}
-            data-tauri-drag-region="false"
-            style={{ WebkitAppRegion: 'no-drag', AppRegion: 'no-drag' } as React.CSSProperties}
-            className="relative flex items-center justify-center w-6 h-6 rounded-full border border-red-500/40 bg-red-500/10 text-red-500 shadow-[0_0_12px_rgba(239,68,68,0.3)] transition-all hover:bg-red-500/20 hover:shadow-[0_0_15px_rgba(239,68,68,0.5)] focus:outline-none cursor-pointer"
-            title={t('titleBar.close', 'Close')}
-            whileTap={{ scale: 0.85 }}
-            transition={appleSpring}
-          >
-            <X className="w-3.5 h-3.5 stroke-[2.5]" />
-          </motion.button>
-        </div>
+          <X aria-hidden className="size-4" />
+        </button>
       </div>
 
-      <CloseAppModal
-        isOpen={isCloseModalOpen}
-        onClose={() => setIsCloseModalOpen(false)}
-      />
-      <AppUpdateModal
-        isOpen={isUpdateModalOpen}
-        onClose={() => setIsUpdateModalOpen(false)}
-      />
-    </div>
+      <CloseAppModal isOpen={isCloseModalOpen} onClose={() => setIsCloseModalOpen(false)} />
+      <AppUpdateModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} />
+    </header>
   );
 }

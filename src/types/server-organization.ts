@@ -126,14 +126,6 @@ export interface ServerSortOptions {
   sortOrder: 'asc' | 'desc';
 }
 
-export interface ServerOrganizationSnapshot {
-  servers: EnhancedServerInfo[];
-  folders: ServerFolder[];
-  groups: ServerGroup[];
-  statistics: DashboardStatistics;
-  layouts: DashboardLayout[];
-}
-
 export interface EnhancedServerInfo {
   id: number;
   name: string;
