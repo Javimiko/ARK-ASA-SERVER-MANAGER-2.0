@@ -198,7 +198,8 @@
     "logLine": "Log line",
     "modLoadFailed": "Some mods did not load",
     "noMachineId": "CurseForge does not recognise this PC",
-    "unreachable": "CurseForge is not answering"
+    "unreachable": "CurseForge is not answering",
+    "asaApiCacheMissing": "Started without plugins: AsaApi is not ready for this game update"
   },
   "serverManage": {
     "confirmClone": "Make a copy of {{name}}? It gets its own folder and free ports, the same GameUserSettings.ini, Game.ini and mods, but not the saved world, Engine.ini, backups or cluster.",

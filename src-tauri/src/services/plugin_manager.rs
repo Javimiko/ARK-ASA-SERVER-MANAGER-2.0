@@ -773,3 +773,56 @@ impl PluginManagerService {
         None
     }
 }
+
+/// AsaApi blocks the server until it finds offsets for the exact `ArkAscendedServer.exe` build,
+/// retrying forever. After a game update the cache can take hours to be published, so the server
+/// never comes up. True when a local or downloadable cache exists for this build.
+pub fn asa_api_cache_available(win64_dir: &Path) -> bool {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+
+    let Ok(mut exe) = std::fs::File::open(win64_dir.join("ArkAscendedServer.exe")) else {
+        return true; // Nothing to judge; let the normal launch report it.
+    };
+    let mut hasher = Sha256::new();
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        match exe.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => hasher.update(&buf[..n]),
+            Err(_) => return true,
+        }
+    }
+    let hash: String = hasher.finalize().iter().map(|b| format!("{:02x}", b)).collect();
+
+    let cache_key = win64_dir.join("ArkApi").join("Cache").join("cached_key.cache");
+    if std::fs::read_to_string(cache_key).is_ok_and(|key| key.contains(&hash)) {
+        return true;
+    }
+
+    // Same sources AsaApi downloads from: the URLs in its config.json, then its built-in CDNs.
+    let config: serde_json::Value = std::fs::read_to_string(win64_dir.join("config.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default();
+    let auto = &config["settings"]["AutomaticCacheDownload"];
+    if auto["Enable"].as_bool() == Some(false) {
+        return true; // The owner manages the cache by hand.
+    }
+    let mut urls: Vec<String> = auto["DownloadCacheURL"].as_str().into_iter().map(String::from).collect();
+    urls.extend(auto["DownloadCacheURLs"].as_array().into_iter().flatten().filter_map(|u| u.as_str().map(String::from)));
+    urls.extend(["https://cdn.pelayori.com/cache/", "https://cdn.shadowhunter.co.za/cache/"].map(String::from));
+
+    // Blocking client on its own thread: this runs inside the async runtime.
+    std::thread::spawn(move || {
+        let Ok(client) = reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(10)).build() else {
+            return false;
+        };
+        urls.iter().any(|base| {
+            let url = format!("{}/{}.zip", base.trim_end_matches('/'), hash);
+            client.head(&url).send().is_ok_and(|r| r.status().is_success())
+        })
+    })
+    .join()
+    .unwrap_or(true)
+}

@@ -2007,7 +2007,24 @@ impl ProcessManager {
                                 result.active_plugin_count
                             ));
                         }
-                        exe_path
+
+                        if result.launch_executable == "AsaApiLoader.exe"
+                            && !crate::services::plugin_manager::asa_api_cache_available(&win64_dir)
+                        {
+                            println!("[LAUNCH] Server {}: AsaApi has no cache for this game build yet, starting without plugins", server_id);
+                            let _ = self.app_handle.emit("mod_load_failure", ModLoadFailureEvent {
+                                server_id,
+                                error_type: "AsaApi_CacheMissing".to_string(),
+                                details: "AsaApi has not published offsets for this ArkAscendedServer.exe build yet.".to_string(),
+                                suggestions: vec![
+                                    "The server starts without plugins this time, so plugin commands and the live map are off".to_string(),
+                                    "Restart it once the AsaApi cache is out, usually a few hours after a game update".to_string(),
+                                ],
+                            });
+                            win64_dir.join("ArkAscendedServer.exe")
+                        } else {
+                            exe_path
+                        }
                     }
                     Err(e) => {
                         println!("[LAUNCH] Plugin scan failed for server {}: {}. Falling back to ArkAscendedServer.exe.", server_id, e);

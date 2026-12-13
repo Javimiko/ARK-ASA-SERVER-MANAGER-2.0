@@ -13,6 +13,7 @@ const MOD_ALERTS: Record<string, [string, string]> = {
     CFCore_ModLoadFailed: ['alerts.modLoadFailed', 'Some mods did not load'],
     CFCore_NoMachineId: ['alerts.noMachineId', 'CurseForge does not recognise this PC'],
     CFCore_ServerUnreachable: ['alerts.unreachable', 'CurseForge is not answering'],
+    AsaApi_CacheMissing: ['alerts.asaApiCacheMissing', 'Started without plugins: AsaApi is not ready for this game update'],
 };
 // Logged on every first start, before CurseForge has written its mod list; the downloads follow normally.
 const IGNORED_MOD_ALERTS = new Set(['CFCore_LibraryLoadFailed']);
